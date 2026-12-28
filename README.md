@@ -258,10 +258,8 @@ day, then by name, so work is spread evenly and results are repeatable in tests.
 
 ## 7. Getting started
 
-Requirements: Docker Desktop (or Docker Engine), Git, and PHP 8.3 with Composer on your machine.
-Run `composer install`, `composer require` and `composer update` on your machine, not inside Sail:
-the Sail image runs PHP 8.6, which some test dependencies (Pest's paratest) do not support yet.
-The app runs on port 8989 (`APP_PORT` in `.env`).
+Requirements: Docker Desktop (or Docker Engine), Git. PHP and Composer on your machine are
+only needed for the first `composer install`. The app runs on port 8989 (`APP_PORT` in `.env`).
 
 ```bash
 git clone <your-repo-url> booking-platform

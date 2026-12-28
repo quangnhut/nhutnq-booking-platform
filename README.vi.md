@@ -267,10 +267,8 @@ nếu bằng nhau thì theo tên. Cách này chia đều công việc và cho k�
 
 ## 7. Cài đặt và chạy dự án
 
-Cần có: Docker Desktop (hoặc Docker Engine), Git, và PHP 8.3 cùng Composer trên máy.
-Chạy `composer install`, `composer require` và `composer update` trên máy, không chạy trong Sail:
-image Sail dùng PHP 8.6, mà một số gói kiểm thử (paratest của Pest) chưa hỗ trợ.
-Ứng dụng chạy ở cổng 8989 (`APP_PORT` trong `.env`).
+Cần có: Docker Desktop (hoặc Docker Engine) và Git. PHP và Composer trên máy chỉ cần cho lần
+`composer install` đầu tiên. Ứng dụng chạy ở cổng 8989 (`APP_PORT` trong `.env`).
 
 ```bash
 git clone <địa-chỉ-repo> booking-platform
