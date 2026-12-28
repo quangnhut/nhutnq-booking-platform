@@ -71,6 +71,12 @@
         "types:check": [
             "phpstan analyse"
         ],
+        "pint": [
+            "pint --parallel"
+        ],
+        "phpstan": [
+            "phpstan analyse"
+        ],
         "test": [
             "@php artisan config:clear --ansi",
             "@lint:check",
