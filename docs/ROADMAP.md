@@ -27,15 +27,15 @@ Start a phase with `/start-phase N`. Review it with `/phase-review N` before mov
 ## Phase 0 — Project setup
 **Skills:** `laravel-feature`
 
-- [ ] `laravel new booking-platform` with the Livewire starter kit and Pest
-- [ ] Sail with `pgsql,redis,mailpit`; set `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `APP_TIMEZONE=UTC`
-- [ ] Install Horizon, Larastan, Laravel Boost (`boost:install`, choose Claude Code)
-- [ ] Composer scripts: `test`, `pint`, `phpstan`
-- [ ] Migration enabling `btree_gist`
-- [ ] `config/booking.php` with platform defaults (hold minutes 10, reminders `[1440, 120]`, max advance days 60)
-- [ ] Tests run on PostgreSQL (a separate `testing` database), not SQLite
-- [ ] GitHub Actions: PostgreSQL + Redis services; Pint, Larastan, Pest
-- [ ] Health route `/up`
+- [x] `laravel new booking-platform` with the Livewire starter kit and Pest
+- [x] Sail with `pgsql,redis,mailpit`; set `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `APP_TIMEZONE=UTC`
+- [x] Install Horizon, Larastan, Laravel Boost (`boost:install`, choose Claude Code)
+- [x] Composer scripts: `test`, `pint`, `phpstan`
+- [x] Migration enabling `btree_gist`
+- [x] `config/booking.php` with platform defaults (hold minutes 10, reminders `[1440, 120]`, max advance days 60)
+- [x] Tests run on PostgreSQL (a separate `testing` database), not SQLite
+- [x] GitHub Actions: PostgreSQL + Redis services; Pint, Larastan, Pest
+- [x] Health route `/up`
 
 **Done when:** CI is green; a test proves `btree_gist` is enabled.
 **Checkpoint:** stop and report.
