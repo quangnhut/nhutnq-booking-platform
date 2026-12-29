@@ -268,7 +268,7 @@ nếu bằng nhau thì theo tên. Cách này chia đều công việc và cho k�
 ## 7. Cài đặt và chạy dự án
 
 Cần có: Docker Desktop (hoặc Docker Engine) và Git. PHP và Composer trên máy chỉ cần cho lần
-`composer install` đầu tiên.
+`composer install` đầu tiên. Ứng dụng chạy ở cổng 8989 (`APP_PORT` trong `.env`).
 
 ```bash
 git clone <địa-chỉ-repo> booking-platform
@@ -293,9 +293,9 @@ Mở thêm các terminal khác:
 
 | Địa chỉ | Là gì |
 |---|---|
-| http://localhost | ứng dụng (đăng nhập bằng tài khoản chủ mẫu mà seeder in ra) |
-| http://localhost/b/demo-clinic | trang đặt lịch công khai |
-| http://localhost/horizon | bảng theo dõi hàng đợi |
+| http://localhost:8989 | ứng dụng (đăng nhập bằng tài khoản chủ mẫu mà seeder in ra) |
+| http://localhost:8989/b/demo-clinic | trang đặt lịch công khai |
+| http://localhost:8989/horizon | bảng theo dõi hàng đợi |
 | http://localhost:8025 | Mailpit (xem email) |
 
 Mẹo: thêm `alias sail='./vendor/bin/sail'` vào file cấu hình shell để gõ ngắn hơn.
