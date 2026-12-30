@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Policies\BookingPolicy;
 use App\Enums\BusinessLocale;
 use App\Enums\BusinessVertical;
 use App\Enums\Currency;
@@ -75,5 +76,16 @@ class Business extends Model
     public function locations(): HasMany
     {
         return $this->hasMany(Location::class);
+    }
+
+    /**
+     * The business's booking rules, with platform defaults for missing settings.
+     */
+    public function bookingPolicy(): BookingPolicy
+    {
+        /** @var array<string, mixed> $defaults */
+        $defaults = config('booking');
+
+        return BookingPolicy::fromSettings($this->settings, $defaults);
     }
 }
