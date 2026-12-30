@@ -23,6 +23,11 @@
                                 {{ __('Locations') }}
                             </flux:sidebar.item>
                         @endcan
+                        @can('manageMembers', app(App\Support\CurrentBusiness::class)->get())
+                            <flux:sidebar.item icon="users" :href="route('app.members')" :current="request()->routeIs('app.members')" wire:navigate>
+                                {{ __('Members') }}
+                            </flux:sidebar.item>
+                        @endcan
                     @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
