@@ -16,4 +16,7 @@ return [
     // How far ahead customers can book.
     'max_advance_days' => 60,
 
+    // Words a business slug cannot be, so they stay free for platform routes.
+    'reserved_slugs' => ['app', 'api', 'admin'],
+
 ];
