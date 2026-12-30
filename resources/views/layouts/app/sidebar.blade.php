@@ -17,6 +17,13 @@
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+                    @if (app(App\Support\CurrentBusiness::class)->has())
+                        @can('viewAny', App\Models\Location::class)
+                            <flux:sidebar.item icon="map-pin" :href="route('app.locations.index')" :current="request()->routeIs('app.locations.*')" wire:navigate>
+                                {{ __('Locations') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

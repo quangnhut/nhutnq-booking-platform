@@ -16,6 +16,12 @@ Route::middleware(['auth', 'verified', 'business'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
+Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')->group(function () {
+    Route::livewire('locations', 'pages::app.locations.index')->name('locations.index');
+    Route::livewire('locations/create', 'pages::app.locations.form')->name('locations.create');
+    Route::livewire('locations/{location}/edit', 'pages::app.locations.form')->name('locations.edit');
+});
+
 // Placeholder public page; the booking flow arrives in Phase 6.
 Route::middleware(ResolvePublicBusiness::class)
     ->get('b/{slug}', fn (CurrentBusiness $current) => view('public.business', ['business' => $current->get()]))
