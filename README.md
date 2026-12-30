@@ -110,9 +110,9 @@ needs strong consistency, and one database transaction is the simplest way to ge
 
 | Table | Main columns |
 |---|---|
-| `businesses` | id (ulid), name, slug (unique), vertical, timezone, currency, locale, settings (json), version |
+| `businesses` | id (ulid), name, slug (unique), vertical, timezone, currency, locale, settings (json), is_active, version |
 | `business_user` | business_id, user_id, role |
-| `locations` | business_id, name, address, phone, timezone |
+| `locations` | id (ulid), business_id, name, address, phone, timezone |
 | `resources` | business_id, location_id, type (staff, room, court, equipment), name, user_id (nullable), is_active |
 | `services` | business_id, name, kind (appointment, class), duration_minutes, buffer_before, buffer_after, slot_interval_minutes, price, currency, deposit_type (none, fixed, percent), deposit_value, min_notice_minutes, max_advance_days, requires_approval, is_active |
 | `service_requirements` | service_id, label, quantity |
@@ -131,7 +131,7 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | `waitlist_entries` | business_id, service_id, customer_id, wanted_from, wanted_until, status, offered_until |
 | `intake_forms`, `intake_responses` | form fields (json); answers (encrypted json) |
 | `notification_logs` | booking_id, type, channel, sent_at; unique (booking_id, type, channel) |
-| `audit_logs` | business_id, user_id, action, subject, meta, created_at |
+| `audit_logs` | business_id, user_id, action, subject_type, subject_id, meta (ids and keys only, no personal data), created_at |
 
 **Double-booking protection** (the most important line in the schema):
 
@@ -221,8 +221,13 @@ day, then by name, so work is spread evenly and results are repeatable in tests.
 | `late_cancel_fee` | 50 % of price, or the deposit is kept |
 | `reschedule_until_hours` | 12 |
 | `no_show_fee` / `auto_no_show_after_minutes` | keep deposit / 30 |
-| `reminders` | `[1440, 120]` minutes before start |
+| `reminder_minutes` | `[1440, 120]` minutes before start |
 | `customer_fields` | which fields are required (phone, email) |
+
+Settings live in `businesses.settings` and are read through `App\Domain\Policies\BookingPolicy`;
+missing or invalid values fall back to `config/booking.php`. Owners and managers edit them under
+**Booking rules**. Implemented so far: hold, notice, advance days, free cancellation, reschedule
+window and reminders. Fees, no-show handling and `customer_fields` arrive with the phases that use them.
 
 ### 6.4 Pricing
 - Base price on the service, in integer minor units of the business currency.
@@ -285,6 +290,7 @@ In other terminals:
 | URL | What |
 |---|---|
 | http://localhost:8989 | app (log in with the demo owner shown by the seeder) |
+| http://localhost:8989/onboarding | create a business; a new user without one is sent here |
 | http://localhost:8989/b/demo-clinic | public booking page |
 | http://localhost:8989/horizon | queue dashboard |
 | http://localhost:8025 | Mailpit (emails) |
