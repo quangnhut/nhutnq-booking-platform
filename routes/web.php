@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::livewire('onboarding', 'pages::onboarding')->name('onboarding');
+});
+
+Route::middleware(['auth', 'verified', 'business'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
