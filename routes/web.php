@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')
     Route::livewire('locations/create', 'pages::app.locations.form')->name('locations.create');
     Route::livewire('locations/{location}/edit', 'pages::app.locations.form')->name('locations.edit');
     Route::livewire('members', 'pages::app.members')->name('members');
+    Route::livewire('settings/booking', 'pages::app.settings.booking')->name('settings.booking');
 });
 
 // Placeholder public page; the booking flow arrives in Phase 6.
