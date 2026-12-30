@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SwitchBusinessController;
 use App\Http\Middleware\ResolvePublicBusiness;
 use App\Support\CurrentBusiness;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,7 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('onboarding', 'pages::onboarding')->name('onboarding');
+    Route::post('businesses/{business}/switch', SwitchBusinessController::class)->name('businesses.switch');
 });
 
 Route::middleware(['auth', 'verified', 'business'])->group(function () {
