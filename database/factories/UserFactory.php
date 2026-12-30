@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\MemberRole;
+use App\Models\Business;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -56,5 +58,17 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
             'two_factor_confirmed_at' => now(),
         ]);
+    }
+
+    /**
+     * Make the user a member of the business with the given role.
+     */
+    public function memberOf(Business $business, MemberRole|string $role = MemberRole::Owner): static
+    {
+        $role = $role instanceof MemberRole ? $role : MemberRole::from($role);
+
+        return $this->afterCreating(function (User $user) use ($business, $role) {
+            $user->businesses()->attach($business, ['role' => $role->value]);
+        });
     }
 }
