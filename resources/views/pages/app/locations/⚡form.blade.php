@@ -2,14 +2,13 @@
 
 use App\Actions\Locations\CreateLocation;
 use App\Actions\Locations\UpdateLocation;
+use App\Livewire\BusinessPage;
 use App\Models\Location;
-use App\Support\CurrentBusiness;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
-use Livewire\Component;
 
-new #[Title('Location')] class extends Component {
+new #[Title('Location')] class extends BusinessPage {
     public ?Location $location = null;
 
     public string $name = '';
@@ -17,7 +16,7 @@ new #[Title('Location')] class extends Component {
     public string $phone = '';
     public string $timezone = '';
 
-    public function mount(CurrentBusiness $currentBusiness, ?Location $location = null): void
+    public function mount(?Location $location = null): void
     {
         if ($location?->exists) {
             $this->authorize('update', $location);
@@ -28,7 +27,7 @@ new #[Title('Location')] class extends Component {
             $this->timezone = $location->timezone;
         } else {
             $this->authorize('create', Location::class);
-            $this->timezone = $currentBusiness->get()->timezone;
+            $this->timezone = $this->business()->timezone;
         }
     }
 

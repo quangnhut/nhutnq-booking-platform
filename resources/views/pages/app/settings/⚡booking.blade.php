@@ -2,14 +2,12 @@
 
 use App\Actions\Businesses\UpdateBookingSettings;
 use App\Domain\Policies\BookingPolicy;
-use App\Models\Business;
-use App\Support\CurrentBusiness;
+use App\Livewire\BusinessPage;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
-use Livewire\Component;
 
-new #[Title('Booking rules')] class extends Component {
+new #[Title('Booking rules')] class extends BusinessPage {
     public int $holdMinutes;
     public int $minNoticeMinutes;
     public int $maxAdvanceDays;
@@ -63,11 +61,6 @@ new #[Title('Booking rules')] class extends Component {
 
         $this->reminderMinutes = implode(', ', $reminders);
         Flux::toast(variant: 'success', text: __('Booking rules saved.'));
-    }
-
-    private function business(): Business
-    {
-        return app(CurrentBusiness::class)->get();
     }
 }; ?>
 

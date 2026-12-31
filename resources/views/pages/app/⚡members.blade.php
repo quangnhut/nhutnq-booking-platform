@@ -4,18 +4,16 @@ use App\Actions\Members\ChangeMemberRole;
 use App\Actions\Members\InviteMember;
 use App\Actions\Members\RemoveMember;
 use App\Enums\MemberRole;
-use App\Models\Business;
+use App\Livewire\BusinessPage;
 use App\Models\User;
-use App\Support\CurrentBusiness;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
-use Livewire\Component;
 
-new #[Title('Members')] class extends Component {
+new #[Title('Members')] class extends BusinessPage {
     public string $email = '';
     public string $role = 'staff';
 
@@ -60,11 +58,6 @@ new #[Title('Members')] class extends Component {
         $this->authorize('manageMembers', $this->business());
 
         $removeMember->handle(Auth::user(), $this->business(), $this->member($userId));
-    }
-
-    private function business(): Business
-    {
-        return app(CurrentBusiness::class)->get();
     }
 
     /**
