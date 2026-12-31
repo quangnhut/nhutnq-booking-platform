@@ -7,8 +7,10 @@ use App\Enums\Currency;
 use App\Enums\DepositType;
 use App\Enums\ServiceKind;
 use App\Models\Concerns\BelongsToBusiness;
+use App\Policies\CatalogPolicy;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +44,7 @@ use Illuminate\Support\Carbon;
     'price', 'currency', 'deposit_type', 'deposit_value', 'min_notice_minutes', 'max_advance_days',
     'requires_approval', 'is_active',
 ])]
+#[UsePolicy(CatalogPolicy::class)]
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
@@ -67,6 +70,14 @@ class Service extends Model
     public function requirements(): HasMany
     {
         return $this->hasMany(ServiceRequirement::class)->orderBy('id');
+    }
+
+    /**
+     * Where the service runs: the one location its resources share.
+     */
+    public function location(): ?Location
+    {
+        return $this->requirements->first()?->resources->first()?->location;
     }
 
     /**

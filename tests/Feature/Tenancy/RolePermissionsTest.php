@@ -4,6 +4,7 @@ use App\Enums\MemberRole;
 use App\Models\Business;
 use App\Models\Location;
 use App\Models\Resource;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -33,7 +34,7 @@ test('each role gets exactly its location and catalog abilities', function (stri
     expect(Gate::forUser($user)->allows('viewAny', $model))->toBe($allowed)
         ->and(Gate::forUser($user)->allows('create', $model))->toBe($allowed)
         ->and(Gate::forUser($user)->allows('update', $item))->toBe($allowed);
-})->with(['location' => Location::class, 'resource' => Resource::class])->with([
+})->with(['location' => Location::class, 'resource' => Resource::class, 'service' => Service::class])->with([
     'owner' => [MemberRole::Owner, true],
     'manager' => [MemberRole::Manager, true],
     'staff' => [MemberRole::Staff, false],

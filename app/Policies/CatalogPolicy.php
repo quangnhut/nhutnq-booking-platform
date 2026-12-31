@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\MemberRole;
 use App\Models\Business;
 use App\Models\Resource;
+use App\Models\Service;
 use App\Models\User;
 use App\Support\CurrentBusiness;
 
@@ -25,7 +26,7 @@ class CatalogPolicy
         return $this->manages($user, $this->currentBusiness->get());
     }
 
-    public function update(User $user, Resource $item): bool
+    public function update(User $user, Resource|Service $item): bool
     {
         return $this->manages($user, $item->business);
     }

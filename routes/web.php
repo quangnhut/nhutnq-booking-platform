@@ -23,6 +23,9 @@ Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')
     Route::livewire('resources', 'pages::app.resources.index')->name('resources.index');
     Route::livewire('resources/create', 'pages::app.resources.form')->name('resources.create');
     Route::livewire('resources/{resource}/edit', 'pages::app.resources.form')->name('resources.edit');
+    Route::livewire('services', 'pages::app.services.index')->name('services.index');
+    Route::livewire('services/create', 'pages::app.services.form')->name('services.create');
+    Route::livewire('services/{service}/edit', 'pages::app.services.form')->name('services.edit');
     Route::livewire('members', 'pages::app.members')->name('members');
     Route::livewire('settings/booking', 'pages::app.settings.booking')->name('settings.booking');
 });
