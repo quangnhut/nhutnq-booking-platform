@@ -50,7 +50,9 @@ new #[Title('Members')] class extends BusinessPage {
     {
         $this->authorize('manageMembers', $this->business());
 
-        $changeMemberRole->handle(Auth::user(), $this->business(), $this->member($userId), MemberRole::from($role));
+        $newRole = MemberRole::tryFrom($role) ?? abort(422);
+
+        $changeMemberRole->handle(Auth::user(), $this->business(), $this->member($userId), $newRole);
     }
 
     public function remove(int $userId, RemoveMember $removeMember): void

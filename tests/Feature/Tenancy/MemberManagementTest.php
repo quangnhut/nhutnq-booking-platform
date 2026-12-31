@@ -150,3 +150,14 @@ test('business B cannot change or remove business A\'s members', function (strin
     'change role' => ['changeRole', ['staff']],
     'remove' => ['remove', []],
 ]);
+
+test('an unknown role is refused', function () {
+    $staff = User::factory()->memberOf($this->business, MemberRole::Staff)->create();
+
+    Livewire::actingAs($this->owner)
+        ->test('pages::app.members')
+        ->call('changeRole', $staff->id, 'superuser')
+        ->assertStatus(422);
+
+    expect($staff->roleIn($this->business))->toBe(MemberRole::Staff);
+});
