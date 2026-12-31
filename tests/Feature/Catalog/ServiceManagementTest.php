@@ -17,7 +17,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->business = Business::factory()->create();
-    $this->location = Location::factory()->for($this->business)->create();
+    $this->location = Location::factory()->for($this->business)->create(['name' => 'A branch']);
     $this->doctorA = Resource::factory()->at($this->location)->create(['name' => 'Dr. A']);
     $this->doctorB = Resource::factory()->at($this->location)->create(['name' => 'Dr. B']);
     $this->room = Resource::factory()->at($this->location)->create(['name' => 'Laser room', 'type' => 'room']);
@@ -182,7 +182,7 @@ test('a refused edit changes nothing', function () {
 });
 
 test('requirements can be added and removed, and a new location clears the resources', function () {
-    $elsewhere = Location::factory()->for($this->business)->create();
+    $elsewhere = Location::factory()->for($this->business)->create(['name' => 'B branch']);
 
     serviceForm($this->manager, [requirement([$this->doctorA->id]), requirement([$this->room->id], label: 'Room')])
         ->assertSee('Laser room')

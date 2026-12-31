@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Domain\Pricing\PriceRule;
 use App\Models\Concerns\BelongsToBusiness;
+use App\Policies\CatalogPolicy;
 use Database\Factories\PricingRuleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['service_id', 'resource_id', 'weekdays', 'start_time', 'end_time', 'price', 'priority'])]
+#[UsePolicy(CatalogPolicy::class)]
 class PricingRule extends Model
 {
     /** @use HasFactory<PricingRuleFactory> */

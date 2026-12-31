@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\MemberRole;
 use App\Models\Business;
+use App\Models\PricingRule;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\User;
@@ -26,9 +27,17 @@ class CatalogPolicy
         return $this->manages($user, $this->currentBusiness->get());
     }
 
-    public function update(User $user, Resource|Service $item): bool
+    public function update(User $user, Resource|Service|PricingRule $item): bool
     {
         return $this->manages($user, $item->business);
+    }
+
+    /**
+     * Only pricing rules are deleted; resources and services are switched off instead.
+     */
+    public function delete(User $user, PricingRule $rule): bool
+    {
+        return $this->manages($user, $rule->business);
     }
 
     private function manages(User $user, Business $business): bool

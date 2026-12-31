@@ -33,6 +33,11 @@
                                 {{ __('Services') }}
                             </flux:sidebar.item>
                         @endcan
+                        @can('viewAny', App\Models\PricingRule::class)
+                            <flux:sidebar.item icon="banknotes" :href="route('app.pricing-rules.index')" :current="request()->routeIs('app.pricing-rules.*')" wire:navigate>
+                                {{ __('Pricing rules') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('manageSettings', app(App\Support\CurrentBusiness::class)->get())
                             <flux:sidebar.item icon="adjustments-horizontal" :href="route('app.settings.booking')" :current="request()->routeIs('app.settings.booking')" wire:navigate>
                                 {{ __('Booking rules') }}
