@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Pricing\PriceRule;
 use App\Models\Concerns\BelongsToBusiness;
 use Database\Factories\PricingRuleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -55,5 +56,22 @@ class PricingRule extends Model
     public function resource(): BelongsTo
     {
         return $this->belongsTo(Resource::class);
+    }
+
+    /**
+     * The rule as plain data for the PriceCalculator.
+     */
+    public function toPriceRule(): PriceRule
+    {
+        return new PriceRule(
+            id: $this->id,
+            serviceId: $this->service_id,
+            resourceId: $this->resource_id,
+            weekdays: $this->weekdays,
+            startTime: $this->start_time,
+            endTime: $this->end_time,
+            price: $this->price,
+            priority: $this->priority,
+        );
     }
 }
