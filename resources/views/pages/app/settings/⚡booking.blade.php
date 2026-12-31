@@ -45,10 +45,7 @@ new #[Title('Booking rules')] class extends BusinessPage {
             'reminderMinutes.regex' => __('Enter up to 5 whole numbers of minutes, separated by commas.'),
         ]);
 
-        $reminders = $this->reminderMinutes === ''
-            ? []
-            : array_values(array_unique(array_map('intval', explode(',', $this->reminderMinutes))));
-        rsort($reminders);
+        $reminders = BookingPolicy::parseReminders($this->reminderMinutes);
 
         $updateBookingSettings->handle(Auth::user(), $this->business(), new BookingPolicy(
             holdMinutes: $this->holdMinutes,

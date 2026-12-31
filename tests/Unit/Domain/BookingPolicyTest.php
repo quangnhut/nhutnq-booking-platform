@@ -56,3 +56,13 @@ test('invalid values fall back to the default', function (string $key, mixed $va
 test('an empty reminder list means no reminders', function () {
     expect(BookingPolicy::fromSettings(['reminder_minutes' => []], BOOKING_POLICY_DEFAULTS)->reminderMinutes)->toBe([]);
 });
+
+test('reminder text becomes unique minutes, longest first', function (string $text, array $expected) {
+    expect(BookingPolicy::parseReminders($text))->toBe($expected);
+})->with([
+    'sorted' => ['60, 1440', [1440, 60]],
+    'duplicates' => ['60,1440 , 60', [1440, 60]],
+    'single' => [' 30 ', [30]],
+    'empty' => ['', []],
+    'only spaces' => ['   ', []],
+]);

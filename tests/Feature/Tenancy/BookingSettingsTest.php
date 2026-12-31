@@ -54,15 +54,15 @@ test('a manager saves booking rules', function () {
         ->toEqual(['changed' => ['max_advance_days', 'reminder_minutes']]);
 });
 
-test('an empty reminder list turns reminders off', function () {
+test('an empty reminder list turns reminders off', function (string $text) {
     Livewire::actingAs(User::factory()->memberOf($this->business, MemberRole::Owner)->create())
         ->test('pages::app.settings.booking')
-        ->set('reminderMinutes', '')
+        ->set('reminderMinutes', $text)
         ->call('save')
         ->assertHasNoErrors();
 
     expect($this->business->fresh()->bookingPolicy()->reminderMinutes)->toBe([]);
-});
+})->with(['empty' => '', 'only spaces' => '   ']);
 
 test('saving without changes writes no audit row', function () {
     Livewire::actingAs(User::factory()->memberOf($this->business, MemberRole::Owner)->create())

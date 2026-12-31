@@ -53,6 +53,23 @@ final readonly class BookingPolicy
     }
 
     /**
+     * Turns comma-separated minutes ("60, 1440") into unique values, longest first.
+     *
+     * @return list<int>
+     */
+    public static function parseReminders(string $text): array
+    {
+        if (trim($text) === '') {
+            return [];
+        }
+
+        $minutes = array_unique(array_map(intval(...), explode(',', $text)));
+        rsort($minutes);
+
+        return $minutes;
+    }
+
+    /**
      * The settings as stored in `businesses.settings`.
      *
      * @return array{hold_minutes: int, min_notice_minutes: int, max_advance_days: int, cancel_free_until_hours: int, reschedule_until_hours: int, reminder_minutes: list<int>}
