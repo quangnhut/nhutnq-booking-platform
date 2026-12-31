@@ -67,12 +67,12 @@ Start a phase with `/start-phase N`. Review it with `/phase-review N` before mov
 ## Phase 2 — Catalog
 **Skills:** `tenant-isolation`, `laravel-feature`
 
-- [ ] `resources` (staff, room, court, equipment); a staff resource can link to a member user
-- [ ] `services` with kind (`appointment` now, `class` in Phase 10), duration, buffers, slot interval, price, deposit, notice, advance days, approval
-- [ ] `service_requirements` + `requirement_resource` (e.g. "1 of Dr. A, Dr. B" and "1 of Laser room")
-- [ ] `pricing_rules` and a pure `PriceCalculator` in `app/Domain/Pricing`
-- [ ] Admin CRUD for resources and services, with a requirements editor
-- [ ] Money stored as integer minor units with a currency; a small `Money` value object for formatting
+- [x] `resources` (staff, room, court, equipment); a staff resource can link to a member user
+- [x] `services` with kind (`appointment` now, `class` in Phase 10), duration, buffers, slot interval, price, deposit, notice, advance days, approval
+- [x] `service_requirements` + `requirement_resource` (e.g. "1 of Dr. A, Dr. B" and "1 of Laser room")
+- [x] `pricing_rules` and a pure `PriceCalculator` in `app/Domain/Pricing`
+- [x] Admin CRUD for resources and services, with a requirements editor; a page for pricing rules
+- [x] Money stored as integer minor units with a currency; a small `Money` value object for formatting
 
 **Tests**
 - A service cannot be saved without at least one requirement with enough resources for its quantity

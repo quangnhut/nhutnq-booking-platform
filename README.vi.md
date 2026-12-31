@@ -97,7 +97,7 @@ là cách đơn giản nhất để đảm bảo điều đó.
 | **Member** (thành viên) | người làm việc cho doanh nghiệp, vai trò `owner` (chủ), `manager` (quản lý), `staff` (nhân viên). |
 | **Location** (chi nhánh) | một cơ sở có địa chỉ và múi giờ IANA (ví dụ `Asia/Ho_Chi_Minh`). |
 | **Resource** (tài nguyên) | thứ chỉ làm được một việc tại một thời điểm: nhân viên, phòng, sân, máy. |
-| **Service** (dịch vụ) | thứ khách đặt. Có thời lượng, thời gian đệm, giá và yêu cầu tài nguyên. |
+| **Service** (dịch vụ) | thứ khách đặt. Có thời lượng, thời gian đệm, giá và yêu cầu tài nguyên. Chạy ở một chi nhánh: nơi có các tài nguyên của nó. |
 | **Requirement** (yêu cầu) | nhóm tài nguyên thay thế được cho nhau, ví dụ "1 trong: BS A, BS B". |
 | **Schedule** (lịch làm việc) | giờ làm hàng tuần của tài nguyên, theo giờ địa phương. |
 | **Exception** (ngoại lệ) | thay đổi theo ngày cụ thể: nghỉ lễ hoặc mở thêm. |
@@ -115,13 +115,13 @@ Các bảng chính và ý nghĩa (tên cột giữ nguyên như bản tiếng An
 
 | Bảng | Lưu gì |
 |---|---|
-| `businesses` | doanh nghiệp: tên, slug, loại hình, múi giờ, tiền tệ, ngôn ngữ, cài đặt (json), `version` |
+| `businesses` | doanh nghiệp: tên, slug, loại hình, múi giờ, tiền tệ, ngôn ngữ, cài đặt (json), `is_active`, `version` |
 | `business_user` | thành viên và vai trò |
-| `locations` | chi nhánh, địa chỉ, múi giờ |
-| `resources` | tài nguyên: loại (staff, room, court, equipment), tên, liên kết user nếu là nhân viên |
+| `locations` | chi nhánh: tên, địa chỉ, số điện thoại, múi giờ |
+| `resources` | tài nguyên: loại (staff, room, court, equipment), tên, liên kết user nếu là nhân viên (mỗi user tối đa một tài nguyên trong một doanh nghiệp), `is_active` |
 | `services` | dịch vụ: loại (`appointment` = hẹn riêng, `class` = lớp nhóm), thời lượng, đệm trước/sau, bước khung giờ, giá, cọc, báo trước tối thiểu, đặt trước tối đa, cần duyệt |
 | `service_requirements`, `requirement_resource` | dịch vụ cần những nhóm tài nguyên nào, mỗi nhóm cần bao nhiêu |
-| `pricing_rules` | giá theo thứ trong tuần và khung giờ (cao điểm), có độ ưu tiên |
+| `pricing_rules` | giá theo thứ trong tuần và khung giờ (cao điểm) cho dịch vụ, tài nguyên hoặc cả hai, có độ ưu tiên |
 | `schedules` | giờ làm hàng tuần của tài nguyên |
 | `schedule_exceptions` | ngày nghỉ hoặc mở thêm của chi nhánh / tài nguyên |
 | `time_off` | nghỉ phép của tài nguyên |
@@ -134,7 +134,7 @@ Các bảng chính và ý nghĩa (tên cột giữ nguyên như bản tiếng An
 | `waitlist_entries` | danh sách chờ |
 | `intake_forms`, `intake_responses` | phiếu khai thông tin (ví dụ phòng khám); câu trả lời được mã hoá |
 | `notification_logs` | nhật ký thông báo đã gửi; khoá duy nhất để không gửi trùng |
-| `audit_logs` | ai đã làm gì, khi nào |
+| `audit_logs` | ai đã làm gì, với đối tượng nào, khi nào (chỉ lưu id và tên trường, không lưu dữ liệu cá nhân) |
 
 ### Chống đặt trùng — dòng quan trọng nhất của cả hệ thống
 
@@ -227,16 +227,30 @@ nếu bằng nhau thì theo tên. Cách này chia đều công việc và cho k�
 | `late_cancel_fee` | 50 % hoặc giữ tiền cọc | phí huỷ muộn |
 | `reschedule_until_hours` | 12 | được đổi giờ đến trước 12 giờ |
 | `no_show_fee` / `auto_no_show_after_minutes` | giữ cọc / 30 | phí không đến / tự đánh dấu sau 30 phút |
-| `reminders` | `[1440, 120]` | nhắc trước 24 giờ và 2 giờ |
+| `reminder_minutes` | `[1440, 120]` | nhắc trước 24 giờ và 2 giờ |
 | `customer_fields` | phone, email | thông tin khách bắt buộc |
 
-### 6.4 Giá
+Các cài đặt nằm trong `businesses.settings` và được đọc qua `App\Domain\Policies\BookingPolicy`;
+giá trị thiếu hoặc không hợp lệ sẽ dùng mặc định trong `config/booking.php`. Chủ và quản lý chỉnh sửa
+ở trang **Booking rules**. Đã làm xong: giữ chỗ, báo trước tối thiểu, đặt trước tối đa, huỷ miễn phí,
+hạn đổi giờ và nhắc lịch. Phí, xử lý khách không đến và `customer_fields` sẽ có ở các giai đoạn dùng đến chúng.
+
+### 6.4 Dịch vụ và giá
+- Dịch vụ cần ít nhất một yêu cầu tài nguyên. Mỗi yêu cầu phải có đủ tài nguyên đang hoạt động theo số
+  lượng, một tài nguyên chỉ nằm trong một yêu cầu của dịch vụ, và tất cả phải ở **cùng một chi nhánh**.
+  Doanh nghiệp có nhiều chi nhánh tạo dịch vụ riêng cho từng chi nhánh.
+- Tài nguyên và dịch vụ được tắt đi chứ không xoá, vì các lịch đặt cũ còn tham chiếu đến chúng.
 - Giá gốc nằm trên dịch vụ, lưu bằng **số nguyên** theo đơn vị nhỏ nhất của tiền tệ
   (VND không có số lẻ, USD có 2 số lẻ). Không bao giờ dùng số thực (float) cho tiền.
 - Quy tắc giá ghi đè theo thứ và khung giờ, cho dịch vụ hoặc tài nguyên (ví dụ sân sau 17:00 ngày thường đắt hơn).
-  Quy tắc có `priority` cao nhất được áp dụng.
+  Quy tắc có `priority` cao nhất được áp dụng; nếu bằng nhau thì dùng quy tắc tạo trước.
+- Giờ bắt đầu (giờ địa phương) của lịch đặt quyết định giá. Khung giờ tính cả lúc bắt đầu nhưng không
+  tính lúc kết thúc; kết thúc 00:00 nghĩa là hết ngày.
+- Quy tắc chỉ gắn với tài nguyên áp dụng cùng một giá cho mọi dịch vụ dùng tài nguyên đó, dù thời lượng khác nhau.
 - Giá được **chốt vào lịch đặt** lúc giữ chỗ, nên đổi bảng giá sau đó không ảnh hưởng lịch đã đặt.
 - Tiền cọc = số tiền cố định hoặc phần trăm giá.
+
+Chủ và quản lý chỉnh sửa ở trang **Pricing rules**. `App\Domain\Pricing\PriceCalculator` áp dụng các quy tắc.
 
 ### 6.5 Thanh toán
 - Mọi cổng thanh toán nằm sau interface `PaymentGateway`: tạo phiên thanh toán, hoàn tiền,
@@ -294,6 +308,7 @@ Mở thêm các terminal khác:
 | Địa chỉ | Là gì |
 |---|---|
 | http://localhost:8989 | ứng dụng (đăng nhập bằng tài khoản chủ mẫu mà seeder in ra) |
+| http://localhost:8989/onboarding | tạo doanh nghiệp; người dùng mới chưa có doanh nghiệp sẽ được đưa đến đây |
 | http://localhost:8989/b/demo-clinic | trang đặt lịch công khai |
 | http://localhost:8989/horizon | bảng theo dõi hàng đợi |
 | http://localhost:8025 | Mailpit (xem email) |
