@@ -10,11 +10,30 @@
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
+            <x-business-switcher />
+
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+                    @if (app(App\Support\CurrentBusiness::class)->has())
+                        @can('viewAny', App\Models\Location::class)
+                            <flux:sidebar.item icon="map-pin" :href="route('app.locations.index')" :current="request()->routeIs('app.locations.*')" wire:navigate>
+                                {{ __('Locations') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        @can('manageSettings', app(App\Support\CurrentBusiness::class)->get())
+                            <flux:sidebar.item icon="adjustments-horizontal" :href="route('app.settings.booking')" :current="request()->routeIs('app.settings.booking')" wire:navigate>
+                                {{ __('Booking rules') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        @can('manageMembers', app(App\Support\CurrentBusiness::class)->get())
+                            <flux:sidebar.item icon="users" :href="route('app.members')" :current="request()->routeIs('app.members')" wire:navigate>
+                                {{ __('Members') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

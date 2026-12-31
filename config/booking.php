@@ -16,4 +16,16 @@ return [
     // How far ahead customers can book.
     'max_advance_days' => 60,
 
+    // The earliest a customer can book before the start time.
+    'min_notice_minutes' => 120,
+
+    // Customers can cancel for free until this many hours before the start.
+    'cancel_free_until_hours' => 24,
+
+    // Customers can reschedule until this many hours before the start.
+    'reschedule_until_hours' => 12,
+
+    // Words a business slug cannot be, so they stay free for platform routes.
+    'reserved_slugs' => ['app', 'api', 'admin'],
+
 ];

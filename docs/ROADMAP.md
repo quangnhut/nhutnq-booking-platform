@@ -45,14 +45,14 @@ Start a phase with `/start-phase N`. Review it with `/phase-review N` before mov
 ## Phase 1 — Businesses and tenancy
 **Skills:** `tenant-isolation`, `laravel-feature`
 
-- [ ] `businesses`, `business_user` (roles: owner, manager, staff), `locations`, `audit_logs`
-- [ ] `BelongsToBusiness` trait: global scope on the current business, sets `business_id` on create
-- [ ] `CurrentBusiness` service (set from the session in `/app`, from the slug on public pages)
-- [ ] Onboarding: create a business (name, slug, vertical, timezone, currency, locale), first location
-- [ ] Switch between businesses; invite members by email with a role
-- [ ] `BookingPolicy` value object reading `businesses.settings` with defaults from config
-- [ ] Policies: owner manages everything, manager manages everything except billing and members, staff sees the calendar and their own bookings
-- [ ] Settings page for booking rules
+- [x] `businesses`, `business_user` (roles: owner, manager, staff), `locations`, `audit_logs`
+- [x] `BelongsToBusiness` trait: global scope on the current business, sets `business_id` on create
+- [x] `CurrentBusiness` service (set from the session in `/app`, from the slug on public pages)
+- [x] Onboarding: create a business (name, slug, vertical, timezone, currency, locale), first location
+- [x] Switch between businesses; invite members by email with a role
+- [x] `BookingPolicy` value object reading `businesses.settings` with defaults from config
+- [x] Policies: owner manages everything, manager manages everything except billing and members, staff sees the calendar and their own bookings
+- [x] Settings page for booking rules
 
 **Tests**
 - Each role's permissions (allowed and denied)

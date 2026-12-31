@@ -1,11 +1,32 @@
 <?php
 
+use App\Http\Controllers\SwitchBusinessController;
+use App\Http\Middleware\ResolvePublicBusiness;
+use App\Support\CurrentBusiness;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::livewire('onboarding', 'pages::onboarding')->name('onboarding');
+    Route::post('businesses/{business}/switch', SwitchBusinessController::class)->name('businesses.switch');
+});
+
+Route::middleware(['auth', 'verified', 'business'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
+
+Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')->group(function () {
+    Route::livewire('locations', 'pages::app.locations.index')->name('locations.index');
+    Route::livewire('locations/create', 'pages::app.locations.form')->name('locations.create');
+    Route::livewire('locations/{location}/edit', 'pages::app.locations.form')->name('locations.edit');
+    Route::livewire('members', 'pages::app.members')->name('members');
+    Route::livewire('settings/booking', 'pages::app.settings.booking')->name('settings.booking');
+});
+
+// Placeholder public page; the booking flow arrives in Phase 6.
+Route::middleware(ResolvePublicBusiness::class)
+    ->get('b/{slug}', fn (CurrentBusiness $current) => view('public.business', ['business' => $current->get()]))
+    ->name('public.business');
 
 require __DIR__.'/settings.php';

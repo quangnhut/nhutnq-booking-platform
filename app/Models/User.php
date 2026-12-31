@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\MemberRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -46,6 +48,30 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * The businesses this user works for.
+     *
+     * @return BelongsToMany<Business, $this, Membership, 'membership'>
+     */
+    public function businesses(): BelongsToMany
+    {
+        return $this->belongsToMany(Business::class)
+            ->using(Membership::class)
+            ->as('membership')
+            ->withPivot('id', 'role')
+            ->withTimestamps();
+    }
+
+    /**
+     * The user's role in a business, or null when they are not a member.
+     */
+    public function roleIn(Business $business): ?MemberRole
+    {
+        $role = $this->businesses()->whereKey($business->getKey())->value('role');
+
+        return is_string($role) ? MemberRole::from($role) : null;
     }
 
     /**
