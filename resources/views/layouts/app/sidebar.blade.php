@@ -23,6 +23,11 @@
                                 {{ __('Locations') }}
                             </flux:sidebar.item>
                         @endcan
+                        @can('viewAny', App\Models\Resource::class)
+                            <flux:sidebar.item icon="cube" :href="route('app.resources.index')" :current="request()->routeIs('app.resources.*')" wire:navigate>
+                                {{ __('Resources') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('manageSettings', app(App\Support\CurrentBusiness::class)->get())
                             <flux:sidebar.item icon="adjustments-horizontal" :href="route('app.settings.booking')" :current="request()->routeIs('app.settings.booking')" wire:navigate>
                                 {{ __('Booking rules') }}

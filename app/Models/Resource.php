@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\ResourceType;
 use App\Models\Concerns\BelongsToBusiness;
+use App\Policies\CatalogPolicy;
 use Database\Factories\ResourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['location_id', 'type', 'name', 'user_id', 'is_active'])]
+#[UsePolicy(CatalogPolicy::class)]
 class Resource extends Model
 {
     /** @use HasFactory<ResourceFactory> */
