@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MemberRole;
+use App\Support\MemberRoles;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
@@ -18,6 +19,12 @@ class Membership extends Pivot
     protected $table = 'business_user';
 
     public $incrementing = true;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(MemberRoles::class)->forget());
+        static::deleted(fn () => app(MemberRoles::class)->forget());
+    }
 
     /**
      * @return array<string, string>

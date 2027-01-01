@@ -45,6 +45,9 @@ new #[Title('Locations')] class extends Component {
                     <flux:table.cell>{{ $location->address }}</flux:table.cell>
                     <flux:table.cell>{{ $location->timezone }}</flux:table.cell>
                     <flux:table.cell align="end">
+                        <flux:button size="sm" variant="ghost" :href="route('app.locations.holidays', $location)" wire:navigate>
+                            {{ __('Holidays') }}
+                        </flux:button>
                         <flux:button size="sm" variant="ghost" :href="route('app.locations.edit', $location)" wire:navigate>
                             {{ __('Edit') }}
                         </flux:button>

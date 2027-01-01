@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Support\CurrentBusiness;
+use App\Support\MemberRoles;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(CurrentBusiness::class);
+        $this->app->scoped(MemberRoles::class);
     }
 
     /**

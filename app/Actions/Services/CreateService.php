@@ -3,6 +3,7 @@
 namespace App\Actions\Services;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Enums\DepositType;
 use App\Enums\ServiceKind;
 use App\Models\Service;
@@ -20,6 +21,7 @@ final class CreateService
         private EnsureDepositIsValid $ensureDepositIsValid,
         private SyncRequirements $syncRequirements,
         private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
     ) {}
 
     /**
@@ -39,6 +41,7 @@ final class CreateService
 
             $this->syncRequirements->handle($service, $requirements);
             $this->recordAudit->handle('service.created', $by, $service);
+            $this->incrementBusinessVersion->handle();
 
             return $service;
         });

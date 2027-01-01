@@ -100,7 +100,7 @@ là cách đơn giản nhất để đảm bảo điều đó.
 | **Service** (dịch vụ) | thứ khách đặt. Có thời lượng, thời gian đệm, giá và yêu cầu tài nguyên. Chạy ở một chi nhánh: nơi có các tài nguyên của nó. |
 | **Requirement** (yêu cầu) | nhóm tài nguyên thay thế được cho nhau, ví dụ "1 trong: BS A, BS B". |
 | **Schedule** (lịch làm việc) | giờ làm hàng tuần của tài nguyên, theo giờ địa phương. |
-| **Exception** (ngoại lệ) | thay đổi theo ngày cụ thể: nghỉ lễ hoặc mở thêm. |
+| **Exception** (ngoại lệ) | thay đổi theo ngày cụ thể: chi nhánh nghỉ lễ hoặc tài nguyên mở thêm giờ. |
 | **Time off** (nghỉ phép) | khoảng thời gian một tài nguyên không làm việc. |
 | **Booking** (lịch đặt) | việc khách đặt một dịch vụ vào một thời điểm. |
 | **Allocation** (phân bổ) | khoảng thời gian một lịch đặt chiếm trên một tài nguyên, đã bao gồm thời gian đệm. |
@@ -122,9 +122,9 @@ Các bảng chính và ý nghĩa (tên cột giữ nguyên như bản tiếng An
 | `services` | dịch vụ: loại (`appointment` = hẹn riêng, `class` = lớp nhóm), thời lượng, đệm trước/sau, bước khung giờ, giá, cọc, báo trước tối thiểu, đặt trước tối đa, cần duyệt |
 | `service_requirements`, `requirement_resource` | dịch vụ cần những nhóm tài nguyên nào, mỗi nhóm cần bao nhiêu |
 | `pricing_rules` | giá theo thứ trong tuần và khung giờ (cao điểm) cho dịch vụ, tài nguyên hoặc cả hai, có tiền tệ và độ ưu tiên |
-| `schedules` | giờ làm hàng tuần của tài nguyên |
-| `schedule_exceptions` | ngày nghỉ hoặc mở thêm của chi nhánh / tài nguyên |
-| `time_off` | nghỉ phép của tài nguyên |
+| `schedules` | giờ làm hàng tuần của tài nguyên, mỗi ngày có thể có nhiều khoảng |
+| `schedule_exceptions` | ngày nghỉ lễ của chi nhánh (cả ngày) hoặc giờ mở thêm của tài nguyên |
+| `time_off` | nghỉ phép của tài nguyên; lý do được mã hoá |
 | `customers` | khách hàng theo từng doanh nghiệp; ghi chú được mã hoá |
 | `bookings` | lịch đặt: giờ bắt đầu/kết thúc, trạng thái, hạn giữ chỗ, giá, tiền cọc, đã trả, nguồn đặt, mã quản lý (đã băm) |
 | `booking_allocations` | khoảng thời gian (`tstzrange`) lịch đặt chiếm trên từng tài nguyên, cờ `is_active` |
@@ -166,7 +166,7 @@ cùng kiểm tra thấy trống, rồi cả hai cùng lưu. Để database quy�
 2. Với mỗi tài nguyên phù hợp, tính **khoảng trống**:
    giờ làm hàng tuần của ngày đó
    \+ ngoại lệ mở thêm
-   − ngoại lệ đóng cửa (của chi nhánh và của tài nguyên)
+   − ngoại lệ đóng cửa của chi nhánh
    − nghỉ phép
    − các phân bổ đang hoạt động (đã gồm thời gian đệm).
 3. Sinh các giờ bắt đầu ứng viên theo **giờ địa phương**, cách nhau `slot_interval_minutes` tính từ giờ mở cửa,
@@ -180,9 +180,19 @@ Với lớp học nhóm: khung trống chính là danh sách buổi học còn c
 
 Bộ tính toán là **PHP thuần** trong `app/Domain/Availability`, không truy vấn database
 (dữ liệu được nạp trước), nên chạy nhanh và dễ test. Kết quả được cache trong Redis theo dịch vụ,
-chi nhánh, ngày, kèm `version` của doanh nghiệp trong khoá cache. Mọi thay đổi về giờ làm, nghỉ phép
-hay lịch đặt đều tăng `version`, nên cache cũ tự hết hiệu lực. Cache chỉ dùng để **hiển thị**;
+chi nhánh, ngày, kèm `version` của doanh nghiệp trong khoá cache. Mọi thay đổi về giờ làm, ngày lễ,
+nghỉ phép, tài nguyên, dịch vụ, quy tắc giá, chi nhánh, quy định đặt lịch hay lịch đặt đều tăng `version`
+ngay sau khi thay đổi được lưu, nên cache cũ tự hết hiệu lực. Cache chỉ dùng để **hiển thị**;
 bước đặt lịch luôn kiểm tra lại trong database.
+
+**Nhập lịch làm việc** (chủ và quản lý, mọi giờ theo múi giờ của chi nhánh):
+- **Giờ làm hàng tuần** của tài nguyên: mỗi ngày có thể có nhiều khoảng, không được chồng nhau. Kết thúc 00:00
+  nghĩa là nửa đêm; ca đêm thì nhập ở cả hai ngày. Nút "Copy Monday" chép giờ thứ Hai sang thứ Ba đến thứ Sáu.
+  Bảng đã có `effective_from` và `effective_until`, nhưng trang chỉnh sửa chưa cho nhập ngày.
+- **Ngày lễ** đóng cửa cả chi nhánh trọn ngày, và được ưu tiên hơn giờ mở thêm.
+- **Giờ mở thêm** thêm giờ làm cho một tài nguyên trong một ngày.
+- **Nghỉ phép** chặn một tài nguyên, lưu theo UTC. Giờ không tồn tại do chỉnh đồng hồ bị từ chối; giờ lặp lại
+  hai lần thì được tính cả hai.
 
 ### 6.2 Vòng đời một lịch đặt
 

@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property BusinessLocale $locale
  * @property array<string, mixed> $settings
  * @property bool $is_active
+ * @property int $version goes up when anything free slots depend on changes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -42,6 +43,7 @@ class Business extends Model
     protected $attributes = [
         'settings' => '{}',
         'is_active' => true,
+        'version' => 1,
     ];
 
     /**

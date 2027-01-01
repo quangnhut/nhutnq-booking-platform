@@ -3,6 +3,7 @@
 namespace App\Actions\Services;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Enums\DepositType;
 use App\Models\Service;
 use App\Models\User;
@@ -17,6 +18,7 @@ final class UpdateService
         private EnsureDepositIsValid $ensureDepositIsValid,
         private SyncRequirements $syncRequirements,
         private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final class UpdateService
 
             if ($changed !== []) {
                 $this->recordAudit->handle('service.updated', $by, $service, ['changed' => $changed]);
+                $this->incrementBusinessVersion->handle();
             }
 
             return $service;

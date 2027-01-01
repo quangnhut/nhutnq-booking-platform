@@ -49,6 +49,9 @@ new #[Title('Resources')] class extends Component {
                     <flux:table.cell>{{ $resource->user?->name }}</flux:table.cell>
                     <flux:table.cell>{{ $resource->is_active ? __('Active') : __('Inactive') }}</flux:table.cell>
                     <flux:table.cell align="end">
+                        <flux:button size="sm" variant="ghost" :href="route('app.resources.hours', $resource)" wire:navigate>
+                            {{ __('Schedule') }}
+                        </flux:button>
                         <flux:button size="sm" variant="ghost" :href="route('app.resources.edit', $resource)" wire:navigate>
                             {{ __('Edit') }}
                         </flux:button>
