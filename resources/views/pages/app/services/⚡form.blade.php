@@ -137,14 +137,12 @@ new #[Title('Service')] class extends BusinessPage {
             }],
             'depositType' => ['required', Rule::enum(DepositType::class)],
             'depositValue' => match ($depositType) {
-                DepositType::Fixed => ['required', function (string $attribute, mixed $value, Closure $fail) use ($price, $fixedDeposit) {
-                    if ($fixedDeposit === null || $fixedDeposit->amount < 1) {
+                DepositType::Fixed => ['required', function (string $attribute, mixed $value, Closure $fail) use ($fixedDeposit) {
+                    if ($fixedDeposit === null) {
                         $fail(__('Enter a valid amount in :currency.', ['currency' => $this->currency()->value]));
-                    } elseif ($price !== null && $fixedDeposit->amount > $price->amount) {
-                        $fail(__('The deposit cannot be more than the price.'));
                     }
                 }],
-                DepositType::Percent => ['required', 'integer', 'between:1,100'],
+                DepositType::Percent => ['required', 'integer'],
                 default => [],
             },
             'minNoticeMinutes' => ['nullable', 'integer', 'between:0,43200'],
@@ -207,7 +205,7 @@ new #[Title('Service')] class extends BusinessPage {
     <form wire:submit="save" class="my-6 space-y-6">
         <flux:input wire:model="name" :label="__('Name')" required autofocus />
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid items-start gap-6 sm:grid-cols-2">
             <flux:input wire:model="durationMinutes" type="number" min="5" :label="__('Duration (minutes)')" required />
             <flux:input wire:model="slotIntervalMinutes" type="number" min="5" :label="__('Offer a start time every (minutes)')" required />
             <flux:input wire:model="bufferBefore" type="number" min="0" :label="__('Buffer before (minutes)')" required />
@@ -216,7 +214,7 @@ new #[Title('Service')] class extends BusinessPage {
 
         <flux:input wire:model="price" inputmode="decimal" :label="__('Price (:currency)', ['currency' => $this->currency()->value])" required />
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid items-start gap-6 sm:grid-cols-2">
             <flux:select wire:model.live="depositType" :label="__('Deposit')">
                 <flux:select.option value="none">{{ __('No deposit') }}</flux:select.option>
                 <flux:select.option value="fixed">{{ __('Fixed amount') }}</flux:select.option>
@@ -233,7 +231,7 @@ new #[Title('Service')] class extends BusinessPage {
             @endif
         </div>
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid items-start gap-6 sm:grid-cols-2">
             <flux:input wire:model="minNoticeMinutes" type="number" min="0" :label="__('Minimum notice (minutes)')" :placeholder="__('Default: :value', ['value' => $this->business()->bookingPolicy()->minNoticeMinutes])" />
             <flux:input wire:model="maxAdvanceDays" type="number" min="1" :label="__('Book up to (days ahead)')" :placeholder="__('Default: :value', ['value' => $this->business()->bookingPolicy()->maxAdvanceDays])" />
         </div>
@@ -261,17 +259,20 @@ new #[Title('Service')] class extends BusinessPage {
                     <flux:input wire:model="requirements.{{ $index }}.quantity" type="number" min="1" :label="__('How many')" class="max-w-28" />
                 </div>
 
-                <flux:checkbox.group wire:model="requirements.{{ $index }}.resourceIds" :label="__('Choose from')">
-                    @forelse ($this->resources as $resource)
-                        <flux:checkbox
-                            wire:key="requirement-{{ $index }}-{{ $resource->id }}"
-                            :value="$resource->id"
-                            :label="$resource->is_active ? $resource->name : __(':name (inactive)', ['name' => $resource->name])"
-                        />
-                    @empty
-                        <flux:text>{{ __('This location has no resources yet.') }}</flux:text>
-                    @endforelse
-                </flux:checkbox.group>
+                {{-- Keyed by location so new checkboxes come with their own labels. --}}
+                <div wire:key="requirement-{{ $index }}-{{ $locationId }}">
+                    <flux:checkbox.group wire:model="requirements.{{ $index }}.resourceIds" :label="__('Choose from')">
+                        @forelse ($this->resources as $resource)
+                            <flux:checkbox
+                                wire:key="requirement-{{ $index }}-{{ $resource->id }}"
+                                :value="$resource->id"
+                                :label="$resource->is_active ? $resource->name : __(':name (inactive)', ['name' => $resource->name])"
+                            />
+                        @empty
+                            <flux:text>{{ __('This location has no resources yet.') }}</flux:text>
+                        @endforelse
+                    </flux:checkbox.group>
+                </div>
 
                 <flux:button size="sm" variant="ghost" icon="trash" wire:click="removeRequirement({{ $index }})">
                     {{ __('Remove') }}
@@ -279,7 +280,7 @@ new #[Title('Service')] class extends BusinessPage {
             </div>
         @endforeach
 
-        <flux:error name="requirements" />
+        <flux:error name="requirements" :nested="false" />
 
         <flux:button size="sm" icon="plus" wire:click="addRequirement">{{ __('Add requirement') }}</flux:button>
 

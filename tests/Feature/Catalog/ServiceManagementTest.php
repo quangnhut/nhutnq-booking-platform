@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Services\CreateService;
+use App\Actions\Services\UpdateService;
 use App\Enums\Currency;
 use App\Enums\DepositType;
 use App\Models\AuditLog;
@@ -10,6 +12,7 @@ use App\Models\Service;
 use App\Models\ServiceRequirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -145,6 +148,61 @@ test('service input is validated', function (array $input, string $error) {
     'unknown deposit type' => [['depositType' => 'gift'], 'depositType'],
     'missing label' => [['requirements.0.label' => ''], 'requirements.0.label'],
     'zero quantity' => [['requirements.0.quantity' => 0], 'requirements.0.quantity'],
+]);
+
+test('a service can be switched off, but not back on, after its resources are switched off', function () {
+    $service = Service::factory()->for($this->business)->requiring($this->doctorA)->create();
+    $this->doctorA->update(['is_active' => false]);
+
+    $save = fn (bool $active) => Livewire::actingAs($this->manager)
+        ->test('pages::app.services.form', ['service' => $service->fresh()])
+        ->set('isActive', $active)
+        ->call('save');
+
+    $save(false)->assertHasNoErrors();
+    expect($service->fresh()->is_active)->toBeFalse();
+
+    $save(true)->assertHasErrors('requirements.0.resourceIds');
+    expect($service->fresh()->is_active)->toBeFalse();
+});
+
+test('a switched-off service still needs enough resources', function () {
+    serviceForm($this->manager, [requirement([$this->doctorA->id], 2)])
+        ->set('isActive', false)
+        ->call('save')
+        ->assertHasErrors('requirements.0.resourceIds');
+});
+
+test('the actions enforce the rules without the form', function (array $data, int $quantity, string $error) {
+    $data = [
+        'name' => 'Consultation', 'duration_minutes' => 60, 'buffer_before' => 0, 'buffer_after' => 0,
+        'slot_interval_minutes' => 30, 'price' => 100, 'deposit_type' => DepositType::None, 'deposit_value' => 0,
+        'min_notice_minutes' => null, 'max_advance_days' => null, 'requires_approval' => false, 'is_active' => true,
+        ...$data,
+    ];
+    $requirements = [['label' => 'Doctor', 'quantity' => $quantity, 'resource_ids' => [$this->doctorA->id]]];
+    $service = Service::factory()->for($this->business)->requiring($this->doctorA)->create(['name' => 'Before']);
+
+    $actions = [
+        fn () => app(CreateService::class)->handle($this->manager, $data, $requirements),
+        fn () => app(UpdateService::class)->handle($this->manager, $service, $data, $requirements),
+    ];
+
+    foreach ($actions as $action) {
+        try {
+            $action();
+            $this->fail('The action accepted invalid data.');
+        } catch (ValidationException $e) {
+            expect($e->errors())->toHaveKey($error);
+        }
+    }
+
+    expect(Service::pluck('name')->all())->toBe(['Before']);
+})->with([
+    'quantity 0' => [[], 0, 'requirements.0.quantity'],
+    'fixed deposit above the price' => [['deposit_type' => DepositType::Fixed, 'deposit_value' => 101], 1, 'depositValue'],
+    'fixed deposit of zero' => [['deposit_type' => DepositType::Fixed, 'deposit_value' => 0], 1, 'depositValue'],
+    'percentage above 100' => [['deposit_type' => DepositType::Percent, 'deposit_value' => 101], 1, 'depositValue'],
 ]);
 
 test('editing replaces the requirements and logs what changed', function () {

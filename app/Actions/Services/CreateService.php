@@ -17,6 +17,7 @@ final class CreateService
 {
     public function __construct(
         private CurrentBusiness $currentBusiness,
+        private EnsureDepositIsValid $ensureDepositIsValid,
         private SyncRequirements $syncRequirements,
         private RecordAudit $recordAudit,
     ) {}
@@ -27,6 +28,8 @@ final class CreateService
      */
     public function handle(User $by, array $data, array $requirements): Service
     {
+        $this->ensureDepositIsValid->handle($data['deposit_type'], $data['deposit_value'], $data['price']);
+
         return DB::transaction(function () use ($by, $data, $requirements) {
             $service = Service::create([
                 ...$data,

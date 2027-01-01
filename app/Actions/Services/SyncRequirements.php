@@ -10,8 +10,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Replaces a service's requirements. Call it inside the transaction that saves the service.
  *
- * Every requirement needs enough active resources for its quantity, all of them at one location,
- * and a resource can only be in one requirement: it cannot fill two places at once.
+ * Every requirement needs enough resources for its quantity, all of them at one location, and a
+ * resource can only be in one requirement: it cannot fill two places at once. Only active resources
+ * count, unless the service is switched off: that must work after its resources are switched off.
  */
 final class SyncRequirements
 {
@@ -32,7 +33,7 @@ final class SyncRequirements
             return $requirement;
         }, $requirements);
 
-        $this->ensureValid($requirements);
+        $this->ensureValid($service, $requirements);
 
         $current = $service->requirements()->with('resources')->get()
             ->map(fn (ServiceRequirement $requirement) => [
@@ -59,7 +60,7 @@ final class SyncRequirements
     /**
      * @param  list<array{label: string, quantity: int, resource_ids: list<string>}>  $requirements
      */
-    private function ensureValid(array $requirements): void
+    private function ensureValid(Service $service, array $requirements): void
     {
         $ids = array_merge(...array_column($requirements, 'resource_ids'));
 
@@ -80,8 +81,16 @@ final class SyncRequirements
                 $this->fail($key, __('A resource can only be in one requirement of a service.'));
             }
 
-            if ($chosen->where('is_active', true)->count() < $requirement['quantity']) {
-                $this->fail($key, __('Choose at least :count active resources.', ['count' => $requirement['quantity']]));
+            if ($requirement['quantity'] < 1) {
+                $this->fail("requirements.{$index}.quantity", __('At least one resource is needed.'));
+            }
+
+            $usable = $service->is_active ? $chosen->where('is_active', true) : $chosen;
+
+            if ($usable->count() < $requirement['quantity']) {
+                $this->fail($key, $service->is_active
+                    ? __('Not enough active resources. Needed: :count.', ['count' => $requirement['quantity']])
+                    : __('Not enough resources. Needed: :count.', ['count' => $requirement['quantity']]));
             }
 
             $seen = [...$seen, ...$requirement['resource_ids']];

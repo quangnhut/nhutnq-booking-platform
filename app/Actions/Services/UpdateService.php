@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 final class UpdateService
 {
     public function __construct(
+        private EnsureDepositIsValid $ensureDepositIsValid,
         private SyncRequirements $syncRequirements,
         private RecordAudit $recordAudit,
     ) {}
@@ -24,6 +25,8 @@ final class UpdateService
      */
     public function handle(User $by, Service $service, array $data, array $requirements): Service
     {
+        $this->ensureDepositIsValid->handle($data['deposit_type'], $data['deposit_value'], $data['price']);
+
         return DB::transaction(function () use ($by, $service, $data, $requirements) {
             // Locked so two people saving at once cannot leave both sets of requirements behind.
             $service = Service::whereKey($service->id)->lockForUpdate()->firstOrFail();
