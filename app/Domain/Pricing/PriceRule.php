@@ -13,7 +13,6 @@ final readonly class PriceRule
      * @param  list<int>  $weekdays  ISO weekdays, 1 (Monday) to 7 (Sunday)
      * @param  string  $startTime  HH:MM:SS
      * @param  string  $endTime  HH:MM:SS; 00:00:00 is the end of the day
-     * @param  int  $price  minor units
      */
     public function __construct(
         public int $id,
@@ -22,7 +21,7 @@ final readonly class PriceRule
         public array $weekdays,
         public string $startTime,
         public string $endTime,
-        public int $price,
+        public Money $price,
         public int $priority,
     ) {}
 

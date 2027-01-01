@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The price of a booking: the matching rule with the highest priority, otherwise the base price.
+ * Rules in another currency than the base price are ignored.
  */
 final class PriceCalculator
 {
@@ -16,11 +17,12 @@ final class PriceCalculator
      */
     public function calculate(Money $base, string $serviceId, array $resourceIds, CarbonImmutable $localStart, array $rules): Money
     {
-        $matching = array_filter($rules, fn (PriceRule $rule) => $rule->matches($serviceId, $resourceIds, $localStart));
+        $matching = array_filter($rules, fn (PriceRule $rule) => $rule->price->currency === $base->currency
+            && $rule->matches($serviceId, $resourceIds, $localStart));
 
         // On equal priority the oldest rule wins, so the price never depends on query order.
         usort($matching, fn (PriceRule $a, PriceRule $b) => [$b->priority, $a->id] <=> [$a->priority, $b->id]);
 
-        return $matching === [] ? $base : new Money($matching[0]->price, $base->currency);
+        return $matching === [] ? $base : $matching[0]->price;
     }
 }

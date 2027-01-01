@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Pricing\Money;
+use App\Enums\Currency;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\PricingRule;
@@ -97,6 +99,35 @@ test('another business\'s service or resource is refused', function () {
         ->set('resourceId', Resource::factory()->create()->id)
         ->call('save')
         ->assertHasErrors(['serviceId', 'resourceId']);
+});
+
+test('a rule for a resource the service does not use is refused', function () {
+    $unused = Resource::factory()->for($this->business)->create();
+    $rule = PricingRule::factory()->for($this->business)->create(['service_id' => $this->service->id]);
+
+    pricingRuleForm($this->manager)
+        ->set('serviceId', $this->service->id)
+        ->set('resourceId', $unused->id)
+        ->call('save')
+        ->assertHasErrors('resourceId');
+
+    Livewire::test('pages::app.pricing-rules.form', ['pricingRule' => $rule])
+        ->set('resourceId', $unused->id)
+        ->call('save')
+        ->assertHasErrors('resourceId');
+
+    expect(PricingRule::sole()->resource_id)->toBeNull();
+});
+
+test('a rule keeps its currency when the business currency changes', function () {
+    pricingRuleForm($this->manager)->set('serviceId', $this->service->id)->call('save')->assertHasNoErrors();
+    $this->business->update(['currency' => Currency::Usd]);
+
+    expect(PricingRule::sole()->money())->toEqual(new Money(300000, Currency::Vnd));
+    Livewire::test('pages::app.pricing-rules.index')->assertSee('300.000 ₫');
+    Livewire::test('pages::app.pricing-rules.form', ['pricingRule' => PricingRule::sole()])
+        ->assertSet('price', '300000')
+        ->assertSee('Price (VND)');
 });
 
 test('editing logs only what changed', function () {

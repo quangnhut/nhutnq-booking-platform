@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Domain\Pricing\Money;
 use App\Domain\Pricing\PriceRule;
+use App\Enums\Currency;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Policies\CatalogPolicy;
 use Database\Factories\PricingRuleFactory;
@@ -23,12 +25,13 @@ use Illuminate\Support\Carbon;
  * @property list<int> $weekdays ISO weekdays, 1 (Monday) to 7 (Sunday)
  * @property string $start_time local wall clock, HH:MM:SS
  * @property string $end_time local wall clock, HH:MM:SS; 00:00:00 is the end of the day
- * @property int $price minor units of the business currency
+ * @property int $price minor units
+ * @property Currency $currency
  * @property int $priority the highest wins
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['service_id', 'resource_id', 'weekdays', 'start_time', 'end_time', 'price', 'priority'])]
+#[Fillable(['service_id', 'resource_id', 'weekdays', 'start_time', 'end_time', 'price', 'currency', 'priority'])]
 #[UsePolicy(CatalogPolicy::class)]
 class PricingRule extends Model
 {
@@ -42,6 +45,7 @@ class PricingRule extends Model
     {
         return [
             'weekdays' => 'array',
+            'currency' => Currency::class,
         ];
     }
 
@@ -61,6 +65,11 @@ class PricingRule extends Model
         return $this->belongsTo(Resource::class);
     }
 
+    public function money(): Money
+    {
+        return new Money($this->price, $this->currency);
+    }
+
     /**
      * The rule as plain data for the PriceCalculator.
      */
@@ -73,7 +82,7 @@ class PricingRule extends Model
             weekdays: $this->weekdays,
             startTime: $this->start_time,
             endTime: $this->end_time,
-            price: $this->price,
+            price: $this->money(),
             priority: $this->priority,
         );
     }

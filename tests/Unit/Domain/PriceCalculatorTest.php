@@ -20,7 +20,7 @@ function priceRule(array $overrides = []): PriceRule
         'weekdays' => [1, 2, 3, 4, 5],
         'startTime' => '17:00:00',
         'endTime' => '21:00:00',
-        'price' => 300000,
+        'price' => new Money(300000, Currency::Vnd),
         'priority' => 0,
         ...$overrides,
     ]);
@@ -73,16 +73,16 @@ test('a rule only applies to its service and resource', function (array $target,
 ]);
 
 test('the highest priority wins when rules overlap', function () {
-    $low = priceRule(['id' => 1, 'price' => 300000, 'priority' => 1]);
-    $high = priceRule(['id' => 2, 'price' => 250000, 'priority' => 5]);
+    $low = priceRule(['id' => 1, 'price' => new Money(300000, Currency::Vnd), 'priority' => 1]);
+    $high = priceRule(['id' => 2, 'price' => new Money(250000, Currency::Vnd), 'priority' => 5]);
 
     expect(priceAt('2027-01-04 18:00', [$low, $high]))->toBe(250000)
         ->and(priceAt('2027-01-04 18:00', [$high, $low]))->toBe(250000);
 });
 
 test('the oldest rule wins on equal priority, whatever the order', function () {
-    $old = priceRule(['id' => 1, 'price' => 300000]);
-    $new = priceRule(['id' => 2, 'price' => 250000]);
+    $old = priceRule(['id' => 1, 'price' => new Money(300000, Currency::Vnd)]);
+    $new = priceRule(['id' => 2, 'price' => new Money(250000, Currency::Vnd)]);
 
     expect(priceAt('2027-01-04 18:00', [$new, $old]))->toBe(300000)
         ->and(priceAt('2027-01-04 18:00', [$old, $new]))->toBe(300000);
@@ -94,9 +94,13 @@ test('the price keeps the currency of the base price', function () {
         'court-60',
         [],
         CarbonImmutable::parse('2027-01-04 18:00', 'America/New_York'),
-        [priceRule(['price' => 3550])],
+        [priceRule(['price' => new Money(3550, Currency::Usd)])],
     );
 
     expect($price)->toEqual(new Money(3550, Currency::Usd))
         ->and($price->format())->toBe('$35.50');
+});
+
+test('a rule in another currency is ignored', function () {
+    expect(priceAt('2027-01-04 18:00', [priceRule(['price' => new Money(3550, Currency::Usd)])]))->toBe(200000);
 });

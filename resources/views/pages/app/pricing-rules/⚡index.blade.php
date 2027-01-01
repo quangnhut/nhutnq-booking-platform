@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\PricingRules\DeletePricingRule;
-use App\Domain\Pricing\Money;
 use App\Livewire\BusinessPage;
 use App\Models\PricingRule;
 use Carbon\CarbonImmutable;
@@ -41,11 +40,6 @@ new #[Title('Pricing rules')] class extends BusinessPage {
         return collect($rule->weekdays)->map(fn (int $day) => CarbonImmutable::getDays()[$day % 7])
             ->map(fn (string $name) => __(substr($name, 0, 3)))->join(', ');
     }
-
-    public function price(PricingRule $rule): string
-    {
-        return (new Money($rule->price, $this->business()->currency))->format();
-    }
 }; ?>
 
 <section class="w-full">
@@ -77,7 +71,7 @@ new #[Title('Pricing rules')] class extends BusinessPage {
                     <flux:table.cell>{{ $rule->resource?->name ?? __('Any') }}</flux:table.cell>
                     <flux:table.cell>{{ $this->weekdays($rule) }}</flux:table.cell>
                     <flux:table.cell>{{ substr($rule->start_time, 0, 5) }}–{{ substr($rule->end_time, 0, 5) }}</flux:table.cell>
-                    <flux:table.cell>{{ $this->price($rule) }}</flux:table.cell>
+                    <flux:table.cell>{{ $rule->money()->format() }}</flux:table.cell>
                     <flux:table.cell>{{ $rule->priority }}</flux:table.cell>
                     <flux:table.cell align="end">
                         <flux:button size="sm" variant="ghost" :href="route('app.pricing-rules.edit', $rule)" wire:navigate>

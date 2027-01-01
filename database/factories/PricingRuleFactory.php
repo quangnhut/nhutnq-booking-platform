@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Currency;
 use App\Models\Business;
 use App\Models\PricingRule;
 use App\Models\Service;
@@ -27,6 +28,7 @@ class PricingRuleFactory extends Factory
             'start_time' => '17:00',
             'end_time' => '21:00',
             'price' => 300000,
+            'currency' => Currency::Vnd,
             'priority' => 0,
         ];
     }

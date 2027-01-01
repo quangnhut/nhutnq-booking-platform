@@ -3,6 +3,7 @@
 use App\Actions\PricingRules\CreatePricingRule;
 use App\Actions\PricingRules\UpdatePricingRule;
 use App\Domain\Pricing\Money;
+use App\Enums\Currency;
 use App\Livewire\BusinessPage;
 use App\Models\PricingRule;
 use App\Models\Resource;
@@ -38,7 +39,7 @@ new #[Title('Pricing rule')] class extends BusinessPage {
             $this->weekdays = array_map(strval(...), $pricingRule->weekdays);
             $this->startTime = substr($pricingRule->start_time, 0, 5);
             $this->endTime = substr($pricingRule->end_time, 0, 5);
-            $this->price = (new Money($pricingRule->price, $this->business()->currency))->toInput();
+            $this->price = $pricingRule->money()->toInput();
             $this->priority = (string) $pricingRule->priority;
         } else {
             $this->authorize('create', PricingRule::class);
@@ -70,7 +71,7 @@ new #[Title('Pricing rule')] class extends BusinessPage {
             : $this->authorize('create', PricingRule::class);
 
         $businessId = $this->business()->id;
-        $currency = $this->business()->currency;
+        $currency = $this->currency();
         $price = Money::parse($this->price, $currency);
 
         $this->validate([
@@ -115,6 +116,11 @@ new #[Title('Pricing rule')] class extends BusinessPage {
 
         $this->redirectRoute('app.pricing-rules.index', navigate: true);
     }
+
+    public function currency(): Currency
+    {
+        return $this->pricingRule?->currency ?? $this->business()->currency;
+    }
 }; ?>
 
 <section class="w-full max-w-lg">
@@ -141,13 +147,13 @@ new #[Title('Pricing rule')] class extends BusinessPage {
             @endforeach
         </flux:checkbox.group>
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid items-start gap-6 sm:grid-cols-2">
             <flux:input wire:model="startTime" type="time" :label="__('From')" required />
             <flux:input wire:model="endTime" type="time" :label="__('Until')" required />
         </div>
         <flux:text>{{ __('The booking\'s start time decides the price, in the location\'s local time. Until 00:00 means the end of the day.') }}</flux:text>
 
-        <flux:input wire:model="price" inputmode="decimal" :label="__('Price (:currency)', ['currency' => $this->business()->currency->value])" required />
+        <flux:input wire:model="price" inputmode="decimal" :label="__('Price (:currency)', ['currency' => $this->currency()->value])" required />
         <flux:input wire:model="priority" type="number" min="0" :label="__('Priority')" :description="__('When several rules match, the highest priority wins.')" required />
 
         <div class="flex items-center gap-4">
