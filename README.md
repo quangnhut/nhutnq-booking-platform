@@ -117,7 +117,7 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | `services` | id (ulid), business_id, name, kind (appointment, class), duration_minutes, buffer_before, buffer_after, slot_interval_minutes, price, currency, deposit_type (none, fixed, percent), deposit_value, min_notice_minutes, max_advance_days, requires_approval, is_active |
 | `service_requirements` | service_id, label, quantity |
 | `requirement_resource` | requirement_id, resource_id |
-| `pricing_rules` | business_id, service_id (nullable), resource_id (nullable; at least one of the two is set), weekdays (json, 1 = Monday), start_time, end_time, price, priority |
+| `pricing_rules` | business_id, service_id (nullable), resource_id (nullable; at least one of the two is set), weekdays (json, 1 = Monday), start_time, end_time, price, currency, priority |
 | `schedules` | resource_id, weekday, start_time, end_time, effective_from, effective_until |
 | `schedule_exceptions` | business_id, location_id or resource_id, date, type (closed, open), start_time, end_time |
 | `time_off` | resource_id, starts_at, ends_at, reason |
@@ -231,7 +231,7 @@ window and reminders. Fees, no-show handling and `customer_fields` arrive with t
 
 ### 6.4 Services and pricing
 - A service needs at least one requirement. Each requirement needs enough active resources for its
-  quantity, a resource can be in only one requirement of a service, and all of them must be at the
+  quantity (a switched-off service may list inactive ones), a resource can be in only one requirement of a service, and all of them must be at the
   same location. A business with several branches creates the service once per branch.
 - Resources and services are switched off, not deleted, because past bookings refer to them.
 - Base price on the service, in integer minor units of the business currency.
@@ -241,6 +241,7 @@ window and reminders. Fees, no-show handling and `customer_fields` arrive with t
 - The booking's local start time decides the price. A window includes its start but not its end;
   an end of 00:00 means the end of the day.
 - A rule for a resource alone sets the same price for every service that uses it, whatever the duration.
+- A rule for a service and a resource together is only accepted when the service uses that resource.
 - The price is saved on the booking at hold time, so later price changes don't affect it.
 - Deposit = fixed amount or percentage of the price.
 

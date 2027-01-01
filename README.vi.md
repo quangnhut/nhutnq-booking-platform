@@ -121,7 +121,7 @@ Các bảng chính và ý nghĩa (tên cột giữ nguyên như bản tiếng An
 | `resources` | tài nguyên: loại (staff, room, court, equipment), tên, liên kết user nếu là nhân viên (mỗi user tối đa một tài nguyên trong một doanh nghiệp), `is_active` |
 | `services` | dịch vụ: loại (`appointment` = hẹn riêng, `class` = lớp nhóm), thời lượng, đệm trước/sau, bước khung giờ, giá, cọc, báo trước tối thiểu, đặt trước tối đa, cần duyệt |
 | `service_requirements`, `requirement_resource` | dịch vụ cần những nhóm tài nguyên nào, mỗi nhóm cần bao nhiêu |
-| `pricing_rules` | giá theo thứ trong tuần và khung giờ (cao điểm) cho dịch vụ, tài nguyên hoặc cả hai, có độ ưu tiên |
+| `pricing_rules` | giá theo thứ trong tuần và khung giờ (cao điểm) cho dịch vụ, tài nguyên hoặc cả hai, có tiền tệ và độ ưu tiên |
 | `schedules` | giờ làm hàng tuần của tài nguyên |
 | `schedule_exceptions` | ngày nghỉ hoặc mở thêm của chi nhánh / tài nguyên |
 | `time_off` | nghỉ phép của tài nguyên |
@@ -237,7 +237,7 @@ hạn đổi giờ và nhắc lịch. Phí, xử lý khách không đến và `c
 
 ### 6.4 Dịch vụ và giá
 - Dịch vụ cần ít nhất một yêu cầu tài nguyên. Mỗi yêu cầu phải có đủ tài nguyên đang hoạt động theo số
-  lượng, một tài nguyên chỉ nằm trong một yêu cầu của dịch vụ, và tất cả phải ở **cùng một chi nhánh**.
+  lượng (dịch vụ đã tắt được phép giữ tài nguyên không hoạt động), một tài nguyên chỉ nằm trong một yêu cầu của dịch vụ, và tất cả phải ở **cùng một chi nhánh**.
   Doanh nghiệp có nhiều chi nhánh tạo dịch vụ riêng cho từng chi nhánh.
 - Tài nguyên và dịch vụ được tắt đi chứ không xoá, vì các lịch đặt cũ còn tham chiếu đến chúng.
 - Giá gốc nằm trên dịch vụ, lưu bằng **số nguyên** theo đơn vị nhỏ nhất của tiền tệ
@@ -247,6 +247,7 @@ hạn đổi giờ và nhắc lịch. Phí, xử lý khách không đến và `c
 - Giờ bắt đầu (giờ địa phương) của lịch đặt quyết định giá. Khung giờ tính cả lúc bắt đầu nhưng không
   tính lúc kết thúc; kết thúc 00:00 nghĩa là hết ngày.
 - Quy tắc chỉ gắn với tài nguyên áp dụng cùng một giá cho mọi dịch vụ dùng tài nguyên đó, dù thời lượng khác nhau.
+- Quy tắc gắn với cả dịch vụ và tài nguyên chỉ được chấp nhận khi dịch vụ dùng tài nguyên đó.
 - Giá được **chốt vào lịch đặt** lúc giữ chỗ, nên đổi bảng giá sau đó không ảnh hưởng lịch đã đặt.
 - Tiền cọc = số tiền cố định hoặc phần trăm giá.
 
