@@ -15,7 +15,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class UpdateResource
 {
-    public function __construct(private RecordAudit $recordAudit) {}
+    public function __construct(
+        private EnsureMemberCanBeLinked $ensureMemberCanBeLinked,
+        private RecordAudit $recordAudit,
+    ) {}
 
     /**
      * @param  array{location_id: string, type: ResourceType, name: string, user_id: ?int, is_active: bool}  $data
@@ -23,6 +26,10 @@ final class UpdateResource
     public function handle(User $by, Resource $resource, array $data): Resource
     {
         return DB::transaction(function () use ($by, $resource, $data) {
+            if ($data['user_id'] !== null) {
+                $this->ensureMemberCanBeLinked->handle($data['user_id'], $resource);
+            }
+
             // Saving a service locks its resources too, so it cannot start using this one meanwhile.
             $resource = Resource::whereKey($resource->id)->lockForUpdate()->firstOrFail();
             $resource->fill($data);

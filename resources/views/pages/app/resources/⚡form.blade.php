@@ -77,11 +77,8 @@ new #[Title('Resource')] class extends BusinessPage {
                 'nullable',
                 'integer',
                 Rule::exists('business_user', 'user_id')->where('business_id', $businessId),
-                Rule::unique('resources', 'user_id')->where('business_id', $businessId)->ignore($this->resource?->id),
             ],
             'isActive' => ['boolean'],
-        ], [
-            'userId.unique' => __('This member is already linked to another resource.'),
         ]);
 
         $data = [

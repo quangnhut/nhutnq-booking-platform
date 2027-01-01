@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class CreateResource
 {
-    public function __construct(private RecordAudit $recordAudit) {}
+    public function __construct(
+        private EnsureMemberCanBeLinked $ensureMemberCanBeLinked,
+        private RecordAudit $recordAudit,
+    ) {}
 
     /**
      * @param  array{location_id: string, type: ResourceType, name: string, user_id: ?int, is_active: bool}  $data
@@ -21,6 +24,10 @@ final class CreateResource
     public function handle(User $by, array $data): Resource
     {
         return DB::transaction(function () use ($by, $data) {
+            if ($data['user_id'] !== null) {
+                $this->ensureMemberCanBeLinked->handle($data['user_id']);
+            }
+
             $resource = Resource::create($data);
 
             $this->recordAudit->handle('resource.created', $by, $resource, ['type' => $resource->type->value]);
