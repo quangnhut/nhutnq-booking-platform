@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')
     Route::livewire('resources/{resource}/edit', 'pages::app.resources.form')->name('resources.edit');
     Route::livewire('resources/{resource}/hours', 'pages::app.resources.hours')->name('resources.hours');
     Route::livewire('resources/{resource}/openings', 'pages::app.resources.openings')->name('resources.openings');
+    Route::livewire('resources/{resource}/time-off', 'pages::app.resources.time-off')->name('resources.time-off');
     Route::livewire('services', 'pages::app.services.index')->name('services.index');
     Route::livewire('services/create', 'pages::app.services.form')->name('services.create');
     Route::livewire('services/{service}/edit', 'pages::app.services.form')->name('services.edit');
