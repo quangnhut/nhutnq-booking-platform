@@ -3,6 +3,7 @@
 namespace App\Actions\PricingRules;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Models\PricingRule;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,7 @@ final class UpdatePricingRule
     public function __construct(
         private EnsureServiceUsesResource $ensureServiceUsesResource,
         private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
     ) {}
 
     /**
@@ -31,6 +33,7 @@ final class UpdatePricingRule
             if ($changed !== []) {
                 $rule->save();
                 $this->recordAudit->handle('pricing_rule.updated', $by, $rule, ['changed' => $changed]);
+                $this->incrementBusinessVersion->handle();
             }
 
             return $rule;

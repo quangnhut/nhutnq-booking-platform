@@ -3,6 +3,7 @@
 namespace App\Actions\PricingRules;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Models\PricingRule;
 use App\Models\User;
 use App\Support\CurrentBusiness;
@@ -17,6 +18,7 @@ final class CreatePricingRule
         private CurrentBusiness $currentBusiness,
         private EnsureServiceUsesResource $ensureServiceUsesResource,
         private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
     ) {}
 
     /**
@@ -30,6 +32,7 @@ final class CreatePricingRule
             $rule = PricingRule::create([...$data, 'currency' => $this->currentBusiness->get()->currency]);
 
             $this->recordAudit->handle('pricing_rule.created', $by, $rule);
+            $this->incrementBusinessVersion->handle();
 
             return $rule;
         });

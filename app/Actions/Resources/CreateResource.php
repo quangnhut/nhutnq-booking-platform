@@ -3,6 +3,7 @@
 namespace App\Actions\Resources;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Enums\ResourceType;
 use App\Models\Resource;
 use App\Models\User;
@@ -16,6 +17,7 @@ final class CreateResource
     public function __construct(
         private EnsureMemberCanBeLinked $ensureMemberCanBeLinked,
         private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
     ) {}
 
     /**
@@ -31,6 +33,7 @@ final class CreateResource
             $resource = Resource::create($data);
 
             $this->recordAudit->handle('resource.created', $by, $resource, ['type' => $resource->type->value]);
+            $this->incrementBusinessVersion->handle();
 
             return $resource;
         });

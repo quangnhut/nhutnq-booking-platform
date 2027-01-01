@@ -3,6 +3,7 @@
 namespace App\Actions\Locations;
 
 use App\Actions\Audit\RecordAudit;
+use App\Actions\Businesses\IncrementBusinessVersion;
 use App\Models\Location;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class UpdateLocation
 {
-    public function __construct(private RecordAudit $recordAudit) {}
+    public function __construct(
+        private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
+    ) {}
 
     /**
      * @param  array{name: string, address: ?string, phone: ?string, timezone: string}  $data
@@ -26,6 +30,7 @@ final class UpdateLocation
             if ($changed !== []) {
                 $location->save();
                 $this->recordAudit->handle('location.updated', $by, $location, ['changed' => $changed]);
+                $this->incrementBusinessVersion->handle();
             }
 
             return $location;

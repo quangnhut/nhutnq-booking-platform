@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class UpdateBookingSettings
 {
-    public function __construct(private RecordAudit $recordAudit) {}
+    public function __construct(
+        private RecordAudit $recordAudit,
+        private IncrementBusinessVersion $incrementBusinessVersion,
+    ) {}
 
     public function handle(User $by, Business $business, BookingPolicy $policy): Business
     {
@@ -31,6 +34,7 @@ final class UpdateBookingSettings
             $business->update(['settings' => [...$business->settings, ...$after]]);
 
             $this->recordAudit->handle('settings.updated', $by, $business, ['changed' => $changed]);
+            $this->incrementBusinessVersion->handle();
 
             return $business;
         });
