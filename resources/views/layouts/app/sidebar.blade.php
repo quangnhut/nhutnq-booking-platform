@@ -23,6 +23,21 @@
                                 {{ __('Locations') }}
                             </flux:sidebar.item>
                         @endcan
+                        @can('viewAny', App\Models\Resource::class)
+                            <flux:sidebar.item icon="cube" :href="route('app.resources.index')" :current="request()->routeIs('app.resources.*')" wire:navigate>
+                                {{ __('Resources') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        @can('viewAny', App\Models\Service::class)
+                            <flux:sidebar.item icon="briefcase" :href="route('app.services.index')" :current="request()->routeIs('app.services.*')" wire:navigate>
+                                {{ __('Services') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        @can('viewAny', App\Models\PricingRule::class)
+                            <flux:sidebar.item icon="banknotes" :href="route('app.pricing-rules.index')" :current="request()->routeIs('app.pricing-rules.*')" wire:navigate>
+                                {{ __('Pricing rules') }}
+                            </flux:sidebar.item>
+                        @endcan
                         @can('manageSettings', app(App\Support\CurrentBusiness::class)->get())
                             <flux:sidebar.item icon="adjustments-horizontal" :href="route('app.settings.booking')" :current="request()->routeIs('app.settings.booking')" wire:navigate>
                                 {{ __('Booking rules') }}

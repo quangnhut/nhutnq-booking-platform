@@ -20,6 +20,15 @@ Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')
     Route::livewire('locations', 'pages::app.locations.index')->name('locations.index');
     Route::livewire('locations/create', 'pages::app.locations.form')->name('locations.create');
     Route::livewire('locations/{location}/edit', 'pages::app.locations.form')->name('locations.edit');
+    Route::livewire('resources', 'pages::app.resources.index')->name('resources.index');
+    Route::livewire('resources/create', 'pages::app.resources.form')->name('resources.create');
+    Route::livewire('resources/{resource}/edit', 'pages::app.resources.form')->name('resources.edit');
+    Route::livewire('services', 'pages::app.services.index')->name('services.index');
+    Route::livewire('services/create', 'pages::app.services.form')->name('services.create');
+    Route::livewire('services/{service}/edit', 'pages::app.services.form')->name('services.edit');
+    Route::livewire('pricing-rules', 'pages::app.pricing-rules.index')->name('pricing-rules.index');
+    Route::livewire('pricing-rules/create', 'pages::app.pricing-rules.form')->name('pricing-rules.create');
+    Route::livewire('pricing-rules/{pricingRule}/edit', 'pages::app.pricing-rules.form')->name('pricing-rules.edit');
     Route::livewire('members', 'pages::app.members')->name('members');
     Route::livewire('settings/booking', 'pages::app.settings.booking')->name('settings.booking');
 });

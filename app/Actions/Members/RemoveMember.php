@@ -4,11 +4,13 @@ namespace App\Actions\Members;
 
 use App\Actions\Audit\RecordAudit;
 use App\Models\Business;
+use App\Models\Resource;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Removes a member from the business. The last owner cannot be removed.
+ * Removes a member from the business and unlinks their staff resource, which stays.
+ * The last owner cannot be removed.
  */
 final class RemoveMember
 {
@@ -24,6 +26,7 @@ final class RemoveMember
 
             $role = $member->roleIn($business);
             $business->members()->detach($member->id);
+            Resource::where('user_id', $member->id)->update(['user_id' => null]);
 
             $this->recordAudit->handle('member.removed', $by, $member, ['role' => $role?->value]);
         });

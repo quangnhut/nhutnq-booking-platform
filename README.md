@@ -94,7 +94,7 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | **Member** | a user who works for a business, with role `owner`, `manager` or `staff`. |
 | **Location** | a branch with an address and an IANA timezone (e.g. `Asia/Ho_Chi_Minh`). |
 | **Resource** | anything that can only do one thing at a time: a staff member, room, court, device. |
-| **Service** | what customers book. Has a duration, buffers, price and resource requirements. |
+| **Service** | what customers book. Has a duration, buffers, price and resource requirements. Runs at one location: the one its resources are at. |
 | **Requirement** | a group of interchangeable resources a service needs, e.g. "1 of: Dr. A, Dr. B". |
 | **Schedule** | weekly working hours of a resource, in local time. |
 | **Exception** | a date-specific change: holiday closure or extra opening. |
@@ -113,11 +113,11 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | `businesses` | id (ulid), name, slug (unique), vertical, timezone, currency, locale, settings (json), is_active, version |
 | `business_user` | business_id, user_id, role |
 | `locations` | id (ulid), business_id, name, address, phone, timezone |
-| `resources` | business_id, location_id, type (staff, room, court, equipment), name, user_id (nullable), is_active |
-| `services` | business_id, name, kind (appointment, class), duration_minutes, buffer_before, buffer_after, slot_interval_minutes, price, currency, deposit_type (none, fixed, percent), deposit_value, min_notice_minutes, max_advance_days, requires_approval, is_active |
+| `resources` | id (ulid), business_id, location_id, type (staff, room, court, equipment), name, user_id (nullable), is_active; unique (business_id, user_id) |
+| `services` | id (ulid), business_id, name, kind (appointment, class), duration_minutes, buffer_before, buffer_after, slot_interval_minutes, price, currency, deposit_type (none, fixed, percent), deposit_value, min_notice_minutes, max_advance_days, requires_approval, is_active |
 | `service_requirements` | service_id, label, quantity |
 | `requirement_resource` | requirement_id, resource_id |
-| `pricing_rules` | business_id, service_id (nullable), resource_id (nullable), weekdays, start_time, end_time, price, priority |
+| `pricing_rules` | business_id, service_id (nullable), resource_id (nullable; at least one of the two is set), weekdays (json, 1 = Monday), start_time, end_time, price, currency, priority |
 | `schedules` | resource_id, weekday, start_time, end_time, effective_from, effective_until |
 | `schedule_exceptions` | business_id, location_id or resource_id, date, type (closed, open), start_time, end_time |
 | `time_off` | resource_id, starts_at, ends_at, reason |
@@ -229,12 +229,23 @@ missing or invalid values fall back to `config/booking.php`. Owners and managers
 **Booking rules**. Implemented so far: hold, notice, advance days, free cancellation, reschedule
 window and reminders. Fees, no-show handling and `customer_fields` arrive with the phases that use them.
 
-### 6.4 Pricing
+### 6.4 Services and pricing
+- A service needs at least one requirement. Each requirement needs enough active resources for its
+  quantity (a switched-off service may list inactive ones), a resource can be in only one requirement of a service, and all of them must be at the
+  same location. A business with several branches creates the service once per branch.
+- Resources and services are switched off, not deleted, because past bookings refer to them.
 - Base price on the service, in integer minor units of the business currency.
 - Pricing rules override it by weekday and time window, for a service or a resource
-  (for example, courts after 17:00 on weekdays cost more). The highest `priority` rule wins.
+  (for example, courts after 17:00 on weekdays cost more). The highest `priority` rule wins; on a
+  tie, the oldest rule.
+- The booking's local start time decides the price. A window includes its start but not its end;
+  an end of 00:00 means the end of the day.
+- A rule for a resource alone sets the same price for every service that uses it, whatever the duration.
+- A rule for a service and a resource together is only accepted when the service uses that resource.
 - The price is saved on the booking at hold time, so later price changes don't affect it.
 - Deposit = fixed amount or percentage of the price.
+
+Owners and managers edit rules under **Pricing rules**. `App\Domain\Pricing\PriceCalculator` applies them.
 
 ### 6.5 Payments
 - All providers sit behind a `PaymentGateway` interface: `createCheckout`, `refund`, `verifyWebhook`, `parseEvent`.
