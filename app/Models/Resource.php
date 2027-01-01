@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -68,5 +69,33 @@ class Resource extends Model
     public function requirements(): BelongsToMany
     {
         return $this->belongsToMany(ServiceRequirement::class, 'requirement_resource', 'resource_id', 'requirement_id');
+    }
+
+    /**
+     * Its weekly hours.
+     *
+     * @return HasMany<Schedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    /**
+     * Its extra openings on certain dates.
+     *
+     * @return HasMany<ScheduleException, $this>
+     */
+    public function openings(): HasMany
+    {
+        return $this->hasMany(ScheduleException::class);
+    }
+
+    /**
+     * @return HasMany<TimeOff, $this>
+     */
+    public function timeOff(): HasMany
+    {
+        return $this->hasMany(TimeOff::class);
     }
 }
