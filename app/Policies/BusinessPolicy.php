@@ -5,15 +5,18 @@ namespace App\Policies;
 use App\Enums\MemberRole;
 use App\Models\Business;
 use App\Models\User;
+use App\Support\MemberRoles;
 
 class BusinessPolicy
 {
+    public function __construct(private MemberRoles $memberRoles) {}
+
     /**
      * Any member can open (and switch to) the business.
      */
     public function view(User $user, Business $business): bool
     {
-        return $user->roleIn($business) !== null;
+        return $this->memberRoles->of($user, $business) !== null;
     }
 
     /**
@@ -21,7 +24,7 @@ class BusinessPolicy
      */
     public function manageSettings(User $user, Business $business): bool
     {
-        return in_array($user->roleIn($business), [MemberRole::Owner, MemberRole::Manager], true);
+        return $this->memberRoles->canManage($user, $business);
     }
 
     /**
@@ -29,6 +32,6 @@ class BusinessPolicy
      */
     public function manageMembers(User $user, Business $business): bool
     {
-        return $user->roleIn($business) === MemberRole::Owner;
+        return $this->memberRoles->of($user, $business) === MemberRole::Owner;
     }
 }

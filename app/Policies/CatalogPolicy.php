@@ -2,34 +2,37 @@
 
 namespace App\Policies;
 
-use App\Enums\MemberRole;
 use App\Models\Business;
 use App\Models\PricingRule;
 use App\Models\Resource;
 use App\Models\Service;
 use App\Models\User;
 use App\Support\CurrentBusiness;
+use App\Support\MemberRoles;
 
 /**
  * The catalog is managed by owners and managers of the business it belongs to.
  */
 class CatalogPolicy
 {
-    public function __construct(private CurrentBusiness $currentBusiness) {}
+    public function __construct(
+        private CurrentBusiness $currentBusiness,
+        private MemberRoles $memberRoles,
+    ) {}
 
     public function viewAny(User $user): bool
     {
-        return $this->manages($user, $this->currentBusiness->get());
+        return $this->memberRoles->canManage($user, $this->currentBusiness->get());
     }
 
     public function create(User $user): bool
     {
-        return $this->manages($user, $this->currentBusiness->get());
+        return $this->memberRoles->canManage($user, $this->currentBusiness->get());
     }
 
     public function update(User $user, Resource|Service|PricingRule $item): bool
     {
-        return $this->manages($user, $item->business);
+        return $this->memberRoles->canManage($user, $item->business);
     }
 
     /**
@@ -37,11 +40,6 @@ class CatalogPolicy
      */
     public function delete(User $user, PricingRule $rule): bool
     {
-        return $this->manages($user, $rule->business);
-    }
-
-    private function manages(User $user, Business $business): bool
-    {
-        return in_array($user->roleIn($business), [MemberRole::Owner, MemberRole::Manager], true);
+        return $this->memberRoles->canManage($user, $rule->business);
     }
 }
