@@ -97,7 +97,7 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | **Service** | what customers book. Has a duration, buffers, price and resource requirements. Runs at one location: the one its resources are at. |
 | **Requirement** | a group of interchangeable resources a service needs, e.g. "1 of: Dr. A, Dr. B". |
 | **Schedule** | weekly working hours of a resource, in local time. |
-| **Exception** | a date-specific change: holiday closure or extra opening. |
+| **Exception** | a date-specific change: a location's holiday or a resource's extra opening. |
 | **Time off** | a period when one resource is unavailable. |
 | **Booking** | a customer's reservation of a service at a time. |
 | **Allocation** | the time range a booking takes on one resource, including buffers. |
@@ -119,8 +119,8 @@ needs strong consistency, and one database transaction is the simplest way to ge
 | `requirement_resource` | requirement_id, resource_id |
 | `pricing_rules` | business_id, service_id (nullable), resource_id (nullable; at least one of the two is set), weekdays (json, 1 = Monday), start_time, end_time, price, currency, priority |
 | `schedules` | resource_id, weekday, start_time, end_time, effective_from, effective_until |
-| `schedule_exceptions` | business_id, location_id or resource_id, date, type (closed, open), start_time, end_time |
-| `time_off` | resource_id, starts_at, ends_at, reason |
+| `schedule_exceptions` | business_id, location_id (closed) or resource_id (open), date, type (closed, open), name, start_time, end_time (open only); unique (location_id, date) |
+| `time_off` | resource_id, starts_at, ends_at, reason (encrypted) |
 | `customers` | id (ulid), business_id, name, email, phone (E.164), notes (encrypted), marketing_consent; unique (business_id, email) |
 | `bookings` | id (ulid), business_id, location_id, service_id, customer_id, class_session_id (nullable), series_id (nullable), starts_at, ends_at, status, hold_expires_at, price, deposit_amount, paid_amount, currency, source (web, admin, api, ai), manage_token_hash, cancelled_at, cancel_reason |
 | `booking_allocations` | booking_id, resource_id, period (tstzrange, includes buffers), is_active |
@@ -159,7 +159,7 @@ Input: service, location, local date range, optional chosen resource.
 2. For every eligible resource of every requirement, build its **free intervals**:
    weekly schedule for that local date
    \+ `open` exceptions
-   − `closed` exceptions (location and resource)
+   − `closed` exceptions of the location
    − time off
    − active allocations (which already include buffers).
 3. Generate candidate start times in **local time**, every `slot_interval_minutes` from the
@@ -173,8 +173,18 @@ Class services skip steps 2–4: availability is the list of sessions with `seat
 
 The engine is pure PHP in `app/Domain/Availability` with no database calls; a loader fetches the
 data first. Results are cached in Redis per service, location and date, with the business
-`version` in the key. Any change to schedules, time off or bookings increments the version.
+`version` in the key. Any change to schedules, holidays, time off, resources, services, pricing rules,
+locations, booking rules or bookings increments the version, just after the change is committed.
 The cache only affects what customers see; the booking step always re-checks in the database.
+
+**Entering schedules** (owners and managers, all times in the location's timezone):
+- **Weekly hours** of a resource: several ranges per day that do not overlap. An end of 00:00 means
+  midnight; a night shift is entered on both days. "Copy Monday" fills Tuesday to Friday.
+  `effective_from` and `effective_until` exist in the table, but the editor does not offer dates yet.
+- **Holidays** close a whole location for whole days. They win over extra openings.
+- **Extra openings** add hours to one resource on one date.
+- **Time off** blocks one resource. It is stored in UTC. A local time skipped by a clock change is
+  refused, and an hour that happens twice is covered both times.
 
 ### 6.2 Booking lifecycle
 

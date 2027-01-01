@@ -87,11 +87,11 @@ Start a phase with `/start-phase N`. Review it with `/phase-review N` before mov
 ## Phase 3 — Schedules
 **Skills:** `timezones`, `tenant-isolation`
 
-- [ ] `schedules` (weekly hours per resource, several ranges per day allowed, e.g. 08:00–12:00 and 13:30–17:30)
-- [ ] `schedule_exceptions` (closed or extra opening, for a location or a resource)
-- [ ] `time_off` (UTC instants, entered in local time)
-- [ ] Weekly schedule editor; "copy Monday to all weekdays"; holiday list per location
-- [ ] Any change increments `businesses.version`
+- [x] `schedules` (weekly hours per resource, several ranges per day allowed, e.g. 08:00–12:00 and 13:30–17:30)
+- [x] `schedule_exceptions` (a location is closed, or a resource has an extra opening)
+- [x] `time_off` (UTC instants, entered in local time)
+- [x] Weekly schedule editor; "copy Monday to all weekdays"; holiday list per location
+- [x] Any change increments `businesses.version`
 
 **Tests**
 - Overlapping ranges on the same day are rejected
