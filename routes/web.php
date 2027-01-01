@@ -20,10 +20,12 @@ Route::middleware(['auth', 'verified', 'business'])->prefix('app')->name('app.')
     Route::livewire('locations', 'pages::app.locations.index')->name('locations.index');
     Route::livewire('locations/create', 'pages::app.locations.form')->name('locations.create');
     Route::livewire('locations/{location}/edit', 'pages::app.locations.form')->name('locations.edit');
+    Route::livewire('locations/{location}/holidays', 'pages::app.locations.holidays')->name('locations.holidays');
     Route::livewire('resources', 'pages::app.resources.index')->name('resources.index');
     Route::livewire('resources/create', 'pages::app.resources.form')->name('resources.create');
     Route::livewire('resources/{resource}/edit', 'pages::app.resources.form')->name('resources.edit');
     Route::livewire('resources/{resource}/hours', 'pages::app.resources.hours')->name('resources.hours');
+    Route::livewire('resources/{resource}/openings', 'pages::app.resources.openings')->name('resources.openings');
     Route::livewire('services', 'pages::app.services.index')->name('services.index');
     Route::livewire('services/create', 'pages::app.services.form')->name('services.create');
     Route::livewire('services/{service}/edit', 'pages::app.services.form')->name('services.edit');
