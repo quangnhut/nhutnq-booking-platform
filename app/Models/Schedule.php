@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Domain\Schedules\TimeRange;
+use App\Domain\Schedules\WeeklyRange;
 use Database\Factories\ScheduleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,4 +29,17 @@ class Schedule extends Model
 {
     /** @use HasFactory<ScheduleFactory> */
     use HasFactory;
+
+    /**
+     * The range as plain data for schedule calculations.
+     */
+    public function toWeeklyRange(): WeeklyRange
+    {
+        return new WeeklyRange(
+            weekday: $this->weekday,
+            time: new TimeRange($this->start_time, $this->end_time),
+            effectiveFrom: $this->effective_from,
+            effectiveUntil: $this->effective_until,
+        );
+    }
 }
